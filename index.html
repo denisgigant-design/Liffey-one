@@ -638,6 +638,33 @@ html.overlay-open #room-hotspots{opacity:0;visibility:hidden}
 @media(max-width:680px) and (orientation:portrait){.material-tag{font-size:8px}.material-tag .material-text{padding:5px 6px}}
 @media(max-height:500px) and (orientation:landscape){.material-tag{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.material-tag .material-pin{animation:none}}
+
+/* Keep the architectural model in the lower foreground; photographs retain their larger gallery. */
+#lc-plan:has(.lc-render:not(.photo-view))::backdrop{background:linear-gradient(180deg,transparent 0%,transparent 38%,#100b0520 63%,#100b0575 100%);backdrop-filter:none}
+#lc-plan:has(.lc-render:not(.photo-view)) .lc-plan-head{top:40%;left:var(--pad);right:var(--pad)}
+#lc-plan:has(.lc-render:not(.photo-view)) .lc-plan-head h2{font-size:clamp(30px,3.2vw,53px);margin:3px 0}
+#lc-plan .lc-render:not(.photo-view){top:65%;width:min(68vw,920px);height:35dvh;min-height:0;max-height:390px}
+#lc-plan:has(.lc-render:not(.photo-view)) .lc-plan-layout>div:nth-child(2){bottom:8%;padding:7px 13px;gap:12px}
+#lc-plan:has(.lc-render:not(.photo-view)) .lc-plan-switch{bottom:max(12px,2dvh)}
+#lc-plan .lc-render:not(.photo-view) #lc-view-tools{bottom:0;right:0}
+@media(max-width:760px) and (orientation:portrait){
+ #lc-plan:has(.lc-render:not(.photo-view)) .lc-plan-head{top:54%;left:16px;right:16px}
+ #lc-plan:has(.lc-render:not(.photo-view)) .lc-plan-head h2{font-size:clamp(25px,7vw,36px)}
+ #lc-plan:has(.lc-render:not(.photo-view)) .lc-plan-head button{width:34px;height:34px}
+ #lc-plan .lc-render:not(.photo-view){top:73%;width:92vw;height:24dvh;max-height:none}
+ #lc-plan:has(.lc-render:not(.photo-view)) .lc-plan-layout>div:nth-child(2){bottom:7%;padding:6px 8px;gap:6px}
+ #lc-plan:has(.lc-render:not(.photo-view)) .lc-plan-switch{bottom:max(8px,env(safe-area-inset-bottom))}
+ #lc-plan:has(.lc-render:not(.photo-view)) .lc-note{display:none}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #lc-plan:has(.lc-render:not(.photo-view)) .lc-plan-head{top:25%;left:var(--pad);right:var(--pad)}
+ #lc-plan:has(.lc-render:not(.photo-view)) .lc-plan-head h2{font-size:26px}
+ #lc-plan .lc-render:not(.photo-view){top:59%;height:43dvh;width:58vw}
+ #lc-plan:has(.lc-render:not(.photo-view)) .lc-plan-layout>div:nth-child(2){bottom:7%;padding:4px 9px}
+ #lc-plan:has(.lc-render:not(.photo-view)) .lc-plan-switch{bottom:2px}
+ #lc-plan:has(.lc-render:not(.photo-view)) .lc-note{display:none}
+}
+
 </style></head><body>
 <div id="track" aria-hidden="true"></div>
 <main id="tour" aria-label="Scroll-controlled residence tour">
