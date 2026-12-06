@@ -15,26 +15,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract four full-resolution bedroom stills
+      - name: Prepare interim bedroom gallery from approved final still
         run: |
           mkdir -p station-media
           if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
           python3 - <<'PY'
           import json, subprocess, pathlib
           root=pathlib.Path('station-media')
-          file='video-03.mp4'
-          duration=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',file],text=True).strip())
-          paths=[]
-          for i,fraction in enumerate((.99,.89,.77,.65),1):
-              dest=root/f'bedroom-{i}.webp'
+          source='brand-bedroom.webp'
+          paths=[source]
+          for name,crop in [('bed-detail','crop=trunc(iw*.72/2)*2:trunc(ih*.72/2)*2:0:trunc(ih*.28/2)*2'),('river-view','crop=trunc(iw*.72/2)*2:trunc(ih*.72/2)*2:trunc(iw*.28/2)*2:trunc(ih*.12/2)*2'),('wardrobe-detail','crop=trunc(iw*.62/2)*2:trunc(ih*.62/2)*2:trunc(iw*.12/2)*2:0')]:
+              dest=root/f'bedroom-{name}.webp'
               if not dest.exists():
-                  subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-ss',str(max(0,duration*fraction-.04)),'-i',file,'-frames:v','1','-c:v','libwebp','-quality','88',str(dest)],check=True)
+                  subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',source,'-vf',crop,'-frames:v','1','-c:v','libwebp','-quality','90',str(dest)],check=True)
               paths.append(str(dest))
           manifest=root/'manifest.json'
           data=json.loads(manifest.read_text()) if manifest.exists() else {}
-          data.setdefault('bedroom',paths)
+          existing=data.get('bedroom',[])
+          if not existing or all(p in [f'station-media/bedroom-{n}.webp' for n in range(1,5)] for p in existing):
+              data['bedroom']=paths
+              data['bedroom_source']='Interim gallery: approved final still with three detail crops'
           manifest.write_text(json.dumps(data,indent=2)+'\n')
-          print('Bedroom stills:',paths)
+          print('Bedroom gallery:',data.get('bedroom'))
           PY
       - name: Save reusable gallery assets
         run: |
@@ -42,7 +44,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add station-media
           if ! git diff --cached --quiet; then
-            git commit -m "Add four bedroom stills from supplied footage"
+            git commit -m "Prepare consistent bedroom gallery views"
             git pull --rebase
             git push
           fi
@@ -86,7 +88,8 @@ jobs:
               for(let i=0;i<4;i++){
                 await page.locator('#stops button').nth(i).click();
                 await page.waitForFunction(p=>document.querySelector('#'+p+'-panel')?.classList.contains('current'),panels[i],{timeout:10000});
-                await page.waitForTimeout(1500);
+                await page.waitForTimeout(1300);
+                if(i===2)assert.equal(await page.locator('#living-still.active').count(),1,'Living room resting image');
                 console.log(name+' '+panels[i]+' '+JSON.stringify(await page.evaluate(()=>[...document.querySelectorAll('#visual video')].map(v=>({visible:v.classList.contains('visible'),time:v.currentTime,duration:v.duration,ready:v.readyState,seeking:v.seeking})))));
                 await page.screenshot({path:'qa-screens/'+name+'-'+panels[i]+'.jpg',type:'jpeg',quality:75});
               }
@@ -104,7 +107,7 @@ jobs:
               await page.waitForTimeout(350);
               await page.screenshot({path:'qa-screens/'+name+'-floorplan.jpg',type:'jpeg',quality:75});
               await page.locator('#lc-model').click();
-              await page.waitForFunction(()=>!document.getElementById('lc-canvas').hidden||document.querySelector('.lc-note').textContent.includes('unavailable'),null,{timeout:15000});
+              await page.waitForFunction(()=>document.querySelector('.lc-note').textContent.includes('Drag to rotate')||document.querySelector('.lc-note').textContent.includes('unavailable'),null,{timeout:20000});
               console.log(name+' 3D result '+await page.locator('.lc-note').textContent());
               await page.locator('#lc-interior').click();
               assert.equal(await page.locator('.lc-render.photo-view').count(),1);
@@ -130,7 +133,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import os, glob, base64, subprocess
-          for p in glob.glob('qa-screens/*residences.jpg')+glob.glob('qa-screens/*bedroom.jpg'):
+          for p in glob.glob('qa-screens/*residences.jpg')+glob.glob('qa-screens/*bedroom.jpg')+glob.glob('qa-screens/*tower.jpg')+glob.glob('qa-screens/*terrace.jpg'):
               out='/tmp/review-'+os.path.basename(p)
               subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',p,'-vf','scale=640:-2','-q:v','5',out],check=True)
               print('QA_IMAGE '+os.path.basename(p)+' '+base64.b64encode(open(out,'rb').read()).decode())
