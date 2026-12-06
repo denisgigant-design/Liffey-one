@@ -239,6 +239,104 @@ html.overlay-open #dock .dock-card{pointer-events:none}
 #lc-plan .lc-plan-layout>div:nth-child(2){bottom:9%;padding:5px 9px}#lc-plan .lc-plan-switch{bottom:1%;gap:4px}#lc-plan .lc-plan-switch button{padding:4px 8px;font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.dock-card,#visual video{transition:none!important}}
+
+/* Silhouette showroom: no rectangular surfaces, only the cutout architecture. */
+:root{
+ --shape-one:polygon(0.5% 26%,8.6% 23%,8.3% 21%,30.2% 13.6%,31.3% 12.6%,30.3% 9.5%,42% 6%,44.4% 7.3%,47% 6.7%,46.1% 5%,65.5% .3%,70.1% 6%,76.3% 14.7%,80.5% 21.3%,82.1% 21.1%,99.3% 50.3%,97.7% 66.8%,94.1% 75.5%,88.2% 83%,79.7% 89.2%,69.3% 94%,59.3% 97%,47.6% 99.3%,36% 98.5%,25% 94.7%,19% 90.1%,15.5% 84%,13.2% 77%,10% 66%,6.3% 52%);
+ --shape-two:polygon(1.2% 17.1%,20.8% 8.5%,21.4% 10.1%,33.8% 3.3%,35.7% 6.2%,58.4% .3%,64% 15.1%,69.3% 12.3%,77.9% 9.1%,81.2% 10.7%,99.7% 59%,98.3% 70%,96.3% 76%,92.9% 83.3%,86.4% 89.9%,77.6% 94.8%,65.9% 97.4%,51% 99.1%,36.7% 98.1%,24.4% 95.6%,13.8% 90.1%,7.3% 84.4%,4.3% 76.1%,.3% 39.9%,4.4% 37.7%);
+ --shape-pent:polygon(.1% 58.2%,3.7% 30%,7% 14.5%,17.9% 14.8%,20.1% 6%,30.7% 6%,36.8% 5.2%,39.2% 6.1%,39.2% .5%,44.2% 1.4%,45.4% 4.9%,48.6% 4.9%,48.7% 1.2%,51.6% 1.2%,51.7% 4.9%,71.4% 5.2%,72% 8.4%,83.9% 7.9%,84.4% 11.6%,92.3% 12%,96.4% 36.2%,99.9% 56.4%,99% 66.8%,96.4% 73%,91.6% 78.9%,85.3% 82.4%,81% 82.5%,78.8% 89%,72.7% 95.2%,65.6% 98.1%,52.3% 99.2%,39.2% 97.2%,26.6% 94.1%,16.6% 89.8%,9.1% 84.7%,4% 77.5%,1.4% 70%);
+}
+img[data-shape="one-bedroom"]{clip-path:var(--shape-one)}
+img[data-shape="two-bedroom"]{clip-path:var(--shape-two)}
+img[data-shape="penthouse"]{clip-path:var(--shape-pent)}
+#tour:before{background:radial-gradient(ellipse at 50% 43%,#4b3829 0%,#2b2119 46%,#171310 88%)}
+#visual{top:48%;mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent),linear-gradient(to bottom,transparent,#000 16%,#000 72%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent),linear-gradient(to bottom,transparent,#000 16%,#000 72%,transparent);mask-composite:intersect;-webkit-mask-composite:source-in}
+.tour-head{align-items:flex-start}
+.tour-logo{font-size:clamp(35px,4.2vw,72px);line-height:.9;letter-spacing:.13em;text-shadow:0 3px 30px #170e08a0;gap:8px}
+.tour-logo svg{width:37px;height:43px}.tour-logo small{font-size:10px;letter-spacing:.42em}
+.tour-copy{top:clamp(160px,24vh,240px)}
+.tour-copy h1{font-size:clamp(29px,3vw,49px)}
+.tour-copy .kicker{font-size:9px}
+#dock{width:min(980px,84vw);bottom:clamp(24px,6vh,70px);gap:8px}
+.dock-head{justify-content:center;gap:16px}
+.dock-head h2{font-size:clamp(17px,1.8vw,25px);color:#e8d4b8}
+.dock-head button{display:none}
+.dock-grid{gap:clamp(10px,2.4vw,36px);align-items:end}
+.dock-card,.dock-card:hover,.dock-card.active,#dock.pulse .dock-card{
+ display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;gap:5px;padding:0;min-height:0;
+ background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible;
+ transform:none;transition:none;
+}
+.dock-card .dock-object{display:grid;place-items:end center;width:100%;height:clamp(100px,17vh,180px);filter:drop-shadow(0 10px 12px #100a07b0);transition:transform .28s,filter .28s}
+.dock-card img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;filter:none;border:0;border-radius:0;mask-image:none;-webkit-mask-image:none}
+.dock-card:hover .dock-object,.dock-card:focus-visible .dock-object{transform:translateY(-7px) scale(1.045);filter:drop-shadow(0 12px 13px #100a07b0) drop-shadow(0 0 7px #d5ab7290)}
+.dock-card.active .dock-object{filter:drop-shadow(0 10px 12px #100a07b0) drop-shadow(0 0 5px #d5ab7255)}
+.dock-card .dock-label{display:grid;justify-items:center;gap:3px;text-shadow:0 2px 8px #100a07,0 1px 5px #100a07}
+.dock-card strong{font:500 clamp(11px,1.2vw,16px)/1.2 Manrope,Arial,sans-serif;letter-spacing:.075em}
+.dock-card em{font-size:15px;margin:0;color:#e3c9a1}
+.dock-card small{display:none}
+.dock-card.active strong{color:#f2d5a5}
+#dock.pulse .dock-object{filter:drop-shadow(0 0 9px #edc38d9a)}
+#lc-plan .lc-render{filter:drop-shadow(0 20px 24px #100a0780)}
+#lc-plan .lc-render img,#lc-plan .lc-render:has(#lc-canvas:not([hidden])) #lc-render{position:relative;inset:auto;display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;mask-image:none;-webkit-mask-image:none;filter:none}
+#lc-plan #lc-render[hidden]{display:none!important}
+#lc-plan .lc-plan-head h2{font-size:clamp(36px,4.3vw,68px)}
+#lc-plan .lc-actions .lc-outline{padding:10px 13px}
+#lc-plan .lc-actions .lc-outline.active{border-color:#edcf98;color:#ffe5ba;background:#b9986928}
+#lc-plan .lc-note{color:#e4d2b7}
+html.overlay-open #dock{opacity:.08}
+html.overlay-open .tour-copy{opacity:0}
+@media(min-width:1000px) and (min-height:600px){
+ .tour-head{top:max(22px,calc((100dvh - min(100dvh,56.25vw))/2 + 8px))}
+ .tour-nav{padding-top:27px}
+ .tour-head>.outline{margin-top:19px}
+ #dock{bottom:clamp(28px,calc((100dvh - min(100dvh,56.25vw))/2 + 16px),95px)}
+ .dock-card .dock-object{height:clamp(130px,21vh,210px)}
+ .dock-card:nth-child(1) .dock-object img{max-width:78%}
+}
+@media(max-width:850px){
+ .tour-logo{font-size:clamp(28px,5vw,39px);gap:4px}
+ .tour-logo svg{height:32px;width:28px}.tour-logo small{font-size:8px}
+ .tour-copy{top:23vh}
+ #dock{width:90vw;bottom:7vh}
+ .dock-card .dock-object{height:clamp(85px,15vh,145px)}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #visual{top:43%;width:100vw}
+ .tour-head{top:max(16px,env(safe-area-inset-top));left:18px;right:18px}
+ .tour-logo{font-size:35px;letter-spacing:.11em;gap:4px}
+ .tour-logo svg{height:30px;width:27px}.tour-logo small{font-size:7px;letter-spacing:.32em}
+ .tour-nav{gap:12px}
+ .tour-copy{top:clamp(126px,19vh,166px);left:20px}
+ .tour-copy .kicker{font-size:8px}.tour-copy h1{font-size:34px}
+ #dock{top:calc(43% + 28.125vw - 64px);bottom:auto;width:calc(100vw - 22px);gap:8px}
+ .dock-head h2{font-size:20px}
+ .dock-grid{gap:7px}
+ .dock-card .dock-object{height:clamp(72px,13vw + 26px,100px)}
+ .dock-card strong{font-size:10px;letter-spacing:.01em}
+ .dock-card em{font-size:13px}
+ .dock-card .dock-label{gap:2px}
+ #stops button{font-size:8px}
+ #lc-plan .lc-render{width:96vw;height:42dvh;top:44%}
+ #lc-plan .lc-plan-layout>div:nth-child(2){bottom:16%;gap:8px;padding:8px 9px}
+ #lc-plan .lc-actions .lc-outline{font-size:8px;padding:8px 8px}
+ #lc-plan .lc-area{font-size:19px}
+ #lc-plan .lc-plan-head h2{font-size:42px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .tour-logo{font-size:25px;gap:2px}
+ .tour-logo svg{height:23px;width:20px}.tour-logo small{font-size:6px}
+ .tour-head{top:8px}.tour-copy{top:28%}
+ .tour-copy h1{font-size:29px}
+ #dock{left:auto;right:var(--pad);transform:none;width:62%;bottom:4%;gap:3px}
+ .dock-head h2{font-size:17px}
+ .dock-card .dock-object{height:clamp(58px,19vh,90px)}
+ .dock-card strong{font-size:10px}.dock-card em{font-size:11px}
+ #lc-plan .lc-plan-head h2{font-size:31px}
+ #lc-plan .lc-render{height:61vh;top:45%;width:65vw}
+}
+@media(prefers-reduced-motion:reduce){.dock-card .dock-object{transition:none}}
+
 </style></head><body>
 <div id="track" aria-hidden="true"></div>
 <main id="tour" aria-label="Scroll-controlled residence tour">
@@ -268,7 +366,7 @@ html.overlay-open #dock .dock-card{pointer-events:none}
  </div></div>
 </section>
 <dialog id="lc-plan" aria-labelledby="lc-title"><div class="lc-plan-head"><div><div class="lc-kicker">The residences / floor plan</div><h2 id="lc-title"></h2></div><button class="circle" id="lc-close" aria-label="Close floor plan">×</button></div>
-<div class="lc-plan-layout"><div class="lc-render"><img id="lc-render" alt=""><canvas id="lc-canvas" hidden aria-label="Rotatable apartment model"></canvas><div id="lc-view-tools" hidden><button id="lc-minus" class="circle" aria-label="Zoom out">−</button><button id="lc-plus" class="circle" aria-label="Zoom in">+</button><button id="lc-reset" class="lc-outline">Reset view</button></div></div><div><div class="lc-kicker">Illustrative residence</div><div class="lc-area" id="lc-area"></div><p id="lc-desc"></p><div class="lc-actions"><button class="lc-outline" id="lc-model">Explore in 3D ↗</button><button class="lc-outline" id="lc-static" hidden>Floor plan</button><button class="lc-outline" id="lc-plan-enquire">Enquire ↗</button></div><p class="lc-note">Concept render, not a certified architectural plan. Areas are illustrative.</p></div></div>
+<div class="lc-plan-layout"><div class="lc-render"><img id="lc-render" alt=""><canvas id="lc-canvas" hidden aria-label="Rotatable apartment model"></canvas><div id="lc-view-tools" hidden><button id="lc-minus" class="circle" aria-label="Zoom out">−</button><button id="lc-plus" class="circle" aria-label="Zoom in">+</button><button id="lc-reset" class="lc-outline">Reset view</button></div></div><div><div class="lc-kicker">Illustrative residence</div><div class="lc-area" id="lc-area"></div><p id="lc-desc"></p><div class="lc-actions"><button class="lc-outline active" id="lc-static" aria-pressed="true">Floor plan</button><button class="lc-outline" id="lc-model" aria-pressed="false">Interactive 3D</button><button class="lc-outline" id="lc-plan-enquire">Enquire ↗</button></div><p class="lc-note">Concept render, not a certified architectural plan. Areas are illustrative.</p></div></div>
 <div class="lc-plan-switch" id="lc-switch"></div></dialog>
 <script>const vsub=(a,b)=>a.map((x,i)=>x-b[i]),vadd=(a,b)=>a.map((x,i)=>x+b[i]),vmul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>vmul(a,1/(Math.hypot(...a)||1));
 function mul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o;}
@@ -354,14 +452,14 @@ window.addEventListener('resize',()=>{const p=progress;if(!plan.open&&!enquiry.o
 $('scrub').addEventListener('input',e=>jump(Number(e.target.value)/1000));
 scenes.forEach((d,i)=>{const b=document.createElement('button');b.textContent=d[3];b.onclick=()=>jump(i===0?0:i-.1);$('stops').append(b);stops.push(b)});
 function setSelection(i){selected=(i+3)%3;[tiles,dots,switches,dockCards].forEach(group=>group.forEach((b,j)=>{b.classList.toggle('active',selected===j);b.setAttribute('aria-pressed',String(selected===j))}));}
-function showPlanImage(){++modelTicket;mode='plan';$('lc-render').hidden=false;$('lc-canvas').hidden=true;$('lc-view-tools').hidden=true;$('lc-model').hidden=false;$('lc-static').hidden=true;$('lc-model').disabled=false;$('lc-model').textContent='Explore in 3D ↗';plan.querySelector('.lc-note').textContent='Furnished concept render · Illustrative area';}
-function fillPlan(){const d=data[selected];$('lc-title').textContent=d.name;$('lc-area').textContent='From '+d.area+' m²';$('lc-desc').textContent=d.desc;$('lc-render').src=d.plan;$('lc-render').alt='Furnished isometric floor plan of '+d.name;showPlanImage();}
-function openPlan(i,from){setSelection(i);returnFocus=from;fillPlan();if(!plan.open)plan.showModal();syncLock();$('lc-model').click();}
+function showPlanImage(){++modelTicket;mode='plan';$('lc-render').hidden=false;$('lc-canvas').hidden=true;$('lc-view-tools').hidden=true;$('lc-model').hidden=false;$('lc-static').hidden=false;$('lc-static').classList.add('active');$('lc-static').setAttribute('aria-pressed','true');$('lc-model').classList.remove('active');$('lc-model').setAttribute('aria-pressed','false');$('lc-model').disabled=false;$('lc-model').textContent='Interactive 3D';plan.querySelector('.lc-note').textContent='Furnished concept render · Illustrative area';}
+function fillPlan(){const d=data[selected];$('lc-title').textContent=d.name;$('lc-area').textContent='From '+d.area+' m²';$('lc-desc').textContent=d.desc;$('lc-render').src=d.plan;$('lc-render').dataset.shape=d.key;$('lc-render').alt='Furnished isometric floor plan of '+d.name;showPlanImage();}
+function openPlan(i,from){setSelection(i);returnFocus=from;fillPlan();if(!plan.open)plan.showModal();syncLock();}
 data.forEach((d,i)=>{
  const b=document.createElement('button');b.className='lc-tile';b.setAttribute('aria-label','View '+d.name+' floor plan');b.innerHTML='<img src="'+d.interior+'" alt=""><span class="lc-tile-copy"><b>'+d.name+'</b><em>From '+d.area+' m²</em><small>View floor plan ↗</small></span><svg class="lc-mini" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 3h56v34H2zM20 3v14h15v20M45 3v14h13M2 23h18v14M20 17v6M35 17h10M45 17v20"/></svg>';b.onclick=()=>openPlan(i,b);$('lc-cards').append(b);tiles.push(b);
  const dot=document.createElement('button');dot.setAttribute('aria-label','Highlight '+d.name);dot.onclick=()=>setSelection(i);$('lc-dots').append(dot);dots.push(dot);
- const sw=document.createElement('button');sw.textContent=d.name;sw.onclick=()=>{setSelection(i);fillPlan();$('lc-model').click()};$('lc-switch').append(sw);switches.push(sw);
- const dock=document.createElement('button');dock.className='dock-card';dock.setAttribute('aria-label','Explore '+d.name+' floor plan and 3D model');dock.innerHTML='<img src="'+d.plan+'" alt=""><span><strong>'+d.name+'</strong><em>From '+d.area+' m²</em><small>Floor plan · 3D ↗</small></span>';dock.onclick=()=>openPlan(i,dock);$('dock-grid').append(dock);dockCards.push(dock);
+ const sw=document.createElement('button');sw.textContent=d.name;sw.onclick=()=>{const was3d=mode==='3d';setSelection(i);fillPlan();if(was3d)$('lc-model').click()};$('lc-switch').append(sw);switches.push(sw);
+ const dock=document.createElement('button');dock.className='dock-card';dock.setAttribute('aria-label','Explore '+d.name+' floor plan and 3D model');dock.innerHTML='<span class="dock-object"><img src="'+d.plan+'" data-shape="'+d.key+'" alt=""></span><span class="dock-label"><strong>'+d.name+'</strong><em>From '+d.area+' m²</em></span>';dock.onclick=()=>openPlan(i,dock);$('dock-grid').append(dock);dockCards.push(dock);
 });
 setSelection(1);
 function showCollection(){collection.hidden=true;syncLock();const dock=$('dock');dock.classList.add('pulse');setTimeout(()=>dock.classList.remove('pulse'),1100);if(location.hash!=='#residences')history.replaceState(null,'','#residences');dockCards[selected]?.focus({preventScroll:true});}
@@ -382,6 +480,7 @@ $('enquiry-close').onclick=()=>enquiry.close();$('location-close').onclick=()=>l
 $('enquiry-form').onsubmit=e=>{e.preventDefault();$('enquiry-result').textContent='Your '+$('enquiry-type').value+' enquiry preview is ready. Nothing has been sent.';};
 [plan,enquiry,locationDialog].forEach(d=>{d.addEventListener('close',()=>{if(d===plan){showPlanImage();if(returnFocus&&returnFocus.isConnected&&!enquiry.open)returnFocus.focus({preventScroll:true});}syncLock();if(!plan.open&&!enquiry.open&&!locationDialog.open){const p=progress;setTrack();jump(p)}schedule()});d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})});
 $('lc-model').onclick=async()=>{
+ if(mode==='3d'||mode==='loading')return;
  const ticket=++modelTicket,d=data[selected],button=$('lc-model');
  button.disabled=true;button.textContent='Opening 3D…';mode='loading';plan.querySelector('.lc-note').textContent='Loading interactive model…';
  try{
@@ -393,10 +492,10 @@ $('lc-model').onclick=async()=>{
   await modelViewer.load(buffer);
   if(ticket!==modelTicket||!plan.open){if(mode!=='3d')canvas.hidden=true;return;}
   modelViewer.angle=.30;modelViewer.elevation=.85;modelViewer.zoom=.83;modelViewer.onPick=null;modelViewer.draw();
-  mode='3d';$('lc-render').hidden=true;$('lc-view-tools').hidden=false;button.hidden=true;$('lc-static').hidden=false;
+  mode='3d';$('lc-render').hidden=true;$('lc-view-tools').hidden=false;button.hidden=false;button.classList.add('active');button.setAttribute('aria-pressed','true');$('lc-static').hidden=false;$('lc-static').classList.remove('active');$('lc-static').setAttribute('aria-pressed','false');
   plan.querySelector('.lc-note').textContent='Drag to rotate · Use + / − to zoom';
  }catch(err){if(ticket===modelTicket){showPlanImage();plan.querySelector('.lc-note').textContent='Interactive 3D is unavailable on this device. The furnished floor-plan render remains available.';}console.warn(err);}
- finally{if(ticket===modelTicket){button.disabled=false;button.textContent='Explore in 3D ↗';}}
+ finally{if(ticket===modelTicket){button.disabled=false;button.textContent='Interactive 3D';}}
 };
 $('lc-plus').onclick=()=>{if(modelViewer){modelViewer.zoom=Math.max(.35,modelViewer.zoom*.85);modelViewer.draw()}};
 $('lc-minus').onclick=()=>{if(modelViewer){modelViewer.zoom=Math.min(1.7,modelViewer.zoom*1.17);modelViewer.draw()}};
