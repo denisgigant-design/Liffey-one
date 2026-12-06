@@ -6,6 +6,7 @@ on:
       - 'index.html'
       - 'station-media/facilities-preview.avif'
       - 'station-media/manifest.json'
+      - 'station-media/bedroom-*.webp'
       - 'station-media/bedroom-*-preview.avif'
   workflow_dispatch:
 permissions:
@@ -136,8 +137,30 @@ jobs:
               assert.equal(await page.locator('#lc-render').getAttribute('data-shape'),'penthouse');
               await page.waitForTimeout(350);
               await page.screenshot({path:'qa-screens/'+name+'-floorplan.jpg',type:'jpeg',quality:75});
-              await page.locator('#lc-model').click();
-              await page.waitForFunction(()=>document.querySelector('.lc-note').textContent.includes('Drag to rotate')||document.querySelector('.lc-note').textContent.includes('unavailable'),null,{timeout:20000});
+              const stage=page.locator('#lc-plan .lc-render');
+              const bounds=await stage.boundingBox();
+              if(name==='mobile'){
+                await page.locator('#lc-switch button').nth(0).click();
+                await page.waitForTimeout(300);
+                const image=await page.locator('#lc-render').boundingBox(),controls=await page.locator('#lc-plan .lc-actions').boundingBox();
+                assert.ok(image.y+image.height<=controls.y+2,'One-bedroom image clears controls');
+                assert.ok(controls.x>=0&&controls.x+controls.width<=width,'Mobile controls fit');
+                await page.screenshot({path:'qa-screens/'+name+'-one-bedroom.jpg',type:'jpeg',quality:85});
+              }
+              const box=await stage.boundingBox(),x=box.x+box.width*.5,y=box.y+box.height*.48;
+              if(name==='mobile'){
+                const cdp=await page.context().newCDPSession(page);
+                await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+                await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+35,y:y+8}]});
+                await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+              }else{
+                await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+55,y+12,{steps:8});await page.mouse.up();
+              }
+              await page.waitForFunction(()=>document.querySelector('.lc-note').textContent.includes('Drag to rotate'),null,{timeout:20000});
+              await page.waitForTimeout(350);
+              assert.ok(await page.locator('.lc-render.rotating').count(),'Drag automatically activates real 3D');
+              assert.ok(await page.locator('#lc-canvas').isVisible(),'3D canvas shown');
+              await page.screenshot({path:'qa-screens/'+name+'-drag-3d.jpg',type:'jpeg',quality:85});
               console.log(name+' 3D result '+await page.locator('.lc-note').textContent());
               await page.locator('#lc-interior').click();
               assert.equal(await page.locator('.lc-render.photo-view').count(),1);
@@ -151,7 +174,7 @@ jobs:
               await page.waitForFunction(()=>document.querySelector('#bedroom-panel').classList.contains('current'));
               assert.ok(await page.locator('#room-hotspots .material-tag').count()>0,'Bedroom material highlights');
               await page.locator('#bedroom-thumbs button').nth(3).click();
-              await page.waitForFunction(()=>[...document.querySelectorAll('#bedroom-reel img.active')].some(im=>im.src.includes('bedroom-wardrobe-preview.avif')&&im.naturalWidth===800),null,{timeout:10000});
+              await page.waitForFunction(()=>[...document.querySelectorAll('#bedroom-reel img.active')].some(im=>im.src.includes('bedroom-wardrobe')&&im.naturalWidth>=800),null,{timeout:10000});
               assert.ok(await page.locator('#room-hotspots .material-tag').filter({hasText:'Ensuite finishes'}).count(),'Ensuite feature label');
               await page.waitForTimeout(1500);
               await page.screenshot({path:'qa-screens/'+name+'-ensuite.jpg',type:'jpeg',quality:75});
@@ -173,7 +196,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import os, glob, base64, subprocess
-          for p in glob.glob('qa-screens/*residences.jpg')+glob.glob('qa-screens/*bedroom.jpg')+glob.glob('qa-screens/*tower.jpg')+glob.glob('qa-screens/*terrace.jpg')+glob.glob('qa-screens/*facilities.jpg')+glob.glob('qa-screens/*ensuite.jpg'):
+          for p in glob.glob('qa-screens/*residences.jpg')+glob.glob('qa-screens/*bedroom.jpg')+glob.glob('qa-screens/*tower.jpg')+glob.glob('qa-screens/*terrace.jpg')+glob.glob('qa-screens/*facilities.jpg')+glob.glob('qa-screens/*ensuite.jpg')+glob.glob('qa-screens/*drag-3d.jpg')+glob.glob('qa-screens/*one-bedroom.jpg'):
               out='/tmp/review-'+os.path.basename(p)
               subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',p,'-vf','scale=640:-2','-q:v','5',out],check=True)
               print('QA_IMAGE '+os.path.basename(p)+' '+base64.b64encode(open(out,'rb').read()).decode())
