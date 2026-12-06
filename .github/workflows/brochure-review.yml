@@ -46,6 +46,18 @@ jobs:
             git pull --rebase
             git push
           fi
+      - name: Inspect clip boundaries
+        run: |
+          python3 - <<'PY'
+          import os,subprocess,base64
+          for n in (1,2,3):
+              f=f'video-{n:02}.mp4'
+              d=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',f],text=True).strip())
+              for name,t in [('start',.04),('mid',d/2),('end',d-.08)]:
+                  out=f'/tmp/clip-{n}-{name}.jpg'
+                  subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-ss',str(t),'-i',f,'-frames:v','1','-vf','scale=480:-2','-q:v','5',out],check=True)
+                  print('QA_IMAGE '+os.path.basename(out)+' '+base64.b64encode(open(out,'rb').read()).decode())
+          PY
       - name: Install browser test tools
         run: |
           mkdir -p /tmp/liffey-review
@@ -74,7 +86,8 @@ jobs:
               for(let i=0;i<4;i++){
                 await page.locator('#stops button').nth(i).click();
                 await page.waitForFunction(p=>document.querySelector('#'+p+'-panel')?.classList.contains('current'),panels[i],{timeout:10000});
-                await page.waitForTimeout(950);
+                await page.waitForTimeout(1500);
+                console.log(name+' '+panels[i]+' '+JSON.stringify(await page.evaluate(()=>[...document.querySelectorAll('#visual video')].map(v=>({visible:v.classList.contains('visible'),time:v.currentTime,duration:v.duration,ready:v.readyState,seeking:v.seeking})))));
                 await page.screenshot({path:'qa-screens/'+name+'-'+panels[i]+'.jpg',type:'jpeg',quality:75});
               }
               assert.equal(await page.locator('#bedroom-thumbs button').count(),4,'Four bedroom thumbnails');
@@ -90,6 +103,9 @@ jobs:
               assert.equal(await page.locator('#lc-render').getAttribute('data-shape'),'penthouse');
               await page.waitForTimeout(350);
               await page.screenshot({path:'qa-screens/'+name+'-floorplan.jpg',type:'jpeg',quality:75});
+              await page.locator('#lc-model').click();
+              await page.waitForFunction(()=>!document.getElementById('lc-canvas').hidden||document.querySelector('.lc-note').textContent.includes('unavailable'),null,{timeout:15000});
+              console.log(name+' 3D result '+await page.locator('.lc-note').textContent());
               await page.locator('#lc-interior').click();
               assert.equal(await page.locator('.lc-render.photo-view').count(),1);
               await page.locator('#lc-close').click();
