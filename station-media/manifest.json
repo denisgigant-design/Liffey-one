@@ -1,11 +1,11 @@
 {
   "bedroom": [
     "brand-bedroom.webp",
-    "station-media/bedroom-bed-detail.webp",
-    "station-media/bedroom-river-view.webp",
-    "station-media/bedroom-wardrobe-detail.webp"
+    "station-media/bedroom-detail-preview.avif",
+    "station-media/bedroom-river-preview.avif",
+    "station-media/bedroom-wardrobe-preview.avif"
   ],
-  "bedroom_source": "Interim gallery: approved final still with three detail crops",
+  "bedroom_source": "Original full-resolution arrival still plus three distinct ChatGPT-generated concept views, optimized to 800 by 450 pixels.",
   "facilities": [
     "station-media/fitness-suite.webp",
     "station-media/spa-pool.webp",
