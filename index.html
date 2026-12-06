@@ -630,6 +630,14 @@ html.overlay-open #room-hotspots{opacity:0;visibility:hidden}
  .plan-plinth{height:clamp(70px,24vh,110px);padding-bottom:6px}
  .plan-object{height:clamp(43px,15vh,75px)}
 }
+
+/* A small light pulse calls attention to a material without turning the room into a dashboard. */
+.material-tag{font-size:11px}
+.material-tag .material-pin{animation:material-glint 1.3s ease-out 1 both}
+@keyframes material-glint{0%{box-shadow:0 0 0 1px #ffdb9eaa,0 0 8px #f5bc76aa}45%{box-shadow:0 0 0 5px #ffdb9e30,0 0 17px #f5bc76bb}100%{box-shadow:0 0 12px #f5bc76aa,inset 0 0 5px #fbd19d6b}}
+@media(max-width:680px) and (orientation:portrait){.material-tag{font-size:8px}.material-tag .material-text{padding:5px 6px}}
+@media(max-height:500px) and (orientation:landscape){.material-tag{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.material-tag .material-pin{animation:none}}
 </style></head><body>
 <div id="track" aria-hidden="true"></div>
 <main id="tour" aria-label="Scroll-controlled residence tour">
@@ -858,7 +866,7 @@ async function loadStationMedia(){try{const response=await fetch('station-media/
 $('collection-prev').onclick=()=>setSelection(selected-1);$('collection-next').onclick=()=>setSelection(selected+1);
 $('facilities-card').onclick=()=>openFeature(facilities,$('facilities-card'));$('terrace-card').onclick=()=>openFeature(terrace,$('terrace-card'));
 $('gallery-prev').onclick=()=>showInterior(photoIndex-1);$('gallery-next').onclick=()=>showInterior(photoIndex+1);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBedroom();else startBedroom()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBedroom();else startBedroom()});window.addEventListener('resize',()=>renderHotspots(currentStation),{passive:true});
 
 const amenityData=[
 {key:'gym',name:'Fitness suite',description:'Concept gym · cardio and strength',file:'station-media/fitness-suite.webp',icon:'<path d="M5 10v12m5-15v18m12-18v18m5-15v12M10 16h12M2 12v8m28-8v8"/>'},
@@ -876,12 +884,12 @@ const materialSets={
  terrace:[['Bronze glazing',34,35,'Slim dark metal frames and full-height glazing.',false],['Private terrace',74,63,'A curved balcony with a glass balustrade.',true]],
  living:[['Sculptural lighting',57,23,'Warm pendant lighting creates a soft glow over the living area.',true],['Bespoke joinery',79,36,'Timber-toned cabinetry and a warm, integrated lighting scheme.',true]],
  bedroom:[['Upholstered headboard',25,52,'Layered fabric textures and a soft, warm headboard.',false],['Bronze lighting',8,52,'Warm bedside illumination and a brushed-metal finish.',false],['Full-height glazing',73,32,'Floor-to-ceiling windows frame the riverfront.',true]],
- beddetail:[['Textured upholstery',30,37,'Close-up of the fabric headboard and soft cushions.',false],['Warm bedside light',18,65,'Bronze-toned lighting and a warm material palette.',false]],
+ beddetail:[['Textured upholstery',38,35,'Close-up of the fabric headboard and soft cushions.',false],['Warm bedside light',16,22,'Bronze-toned lighting and a warm material palette.',false]],
  bedriver:[['Riverfront glazing',67,31,'Panoramic glazing frames the changing city light.',true],['Soft seating',33,62,'A tactile reading chair with a warm neutral finish.',false]],
  wardrobe:[['Bespoke joinery',52,36,'Timber-toned storage with integrated lighting.',false],['Ensuite finishes',82,43,'Stone-inspired wall finishes and warm indirect lighting.',true]]
 };
 function renderHotspots(i){const host=$('room-hotspots');host.replaceChildren();let items=i===1?materialSets.terrace:i===2?materialSets.living:i===3?materialSets.bedroom:[];if(i===3){const src=bedroom.photos[bedIndex]||'';if(/wardrobe-detail/.test(src))items=[materialSets.wardrobe[0]];else if(/wardrobe/.test(src))items=materialSets.wardrobe;else if(/river/.test(src))items=materialSets.bedriver;else if(/detail/.test(src))items=materialSets.beddetail;}
- host.hidden=!items.length;host.classList.toggle('visible',!!items.length);if(!items.length)return;const caption=document.createElement('div');caption.id='material-caption';caption.hidden=true;host.append(caption);items.forEach(([label,x,y,description,flip])=>{const b=document.createElement('button');b.className='material-tag'+(flip?' flip':'');b.style.setProperty('--x',x+'%');b.style.setProperty('--y',y+'%');b.innerHTML='<span class="material-pin"></span><span class="material-line"></span><span class="material-text">'+label+'</span>';b.setAttribute('aria-label',label+': '+description);b.onclick=()=>{const was=b.classList.contains('active');host.querySelectorAll('.material-tag').forEach(t=>t.classList.remove('active'));caption.hidden=was;if(!was){b.classList.add('active');caption.innerHTML='<strong>'+label+'</strong>'+description;if(i===3)stopBedroom()}else if(i===3)startBedroom()};host.append(b)})}
+ host.hidden=!items.length;host.classList.toggle('visible',!!items.length);if(!items.length)return;const caption=document.createElement('div');caption.id='material-caption';caption.hidden=true;host.append(caption);items.forEach(([label,x,y,description,flip])=>{const w=host.clientWidth,h=host.clientHeight,fit=Math.max(w/16,h/9),fx=fit*16,fy=fit*9;const mappedX=w?((x/100*fx-(fx-w)/2)/w*100):x,mappedY=h?((y/100*fy-(fy-h)/2)/h*100):y;if(mappedX<5||mappedX>95||mappedY<6||mappedY>93)return;const b=document.createElement('button');b.className='material-tag'+(flip?' flip':'');b.style.setProperty('--x',mappedX+'%');b.style.setProperty('--y',mappedY+'%');b.innerHTML='<span class="material-pin"></span><span class="material-line"></span><span class="material-text">'+label+'</span>';b.setAttribute('aria-label',label+': '+description);b.onclick=()=>{const was=b.classList.contains('active');host.querySelectorAll('.material-tag').forEach(t=>t.classList.remove('active'));caption.hidden=was;if(!was){b.classList.add('active');caption.innerHTML='<strong>'+label+'</strong>'+description;if(i===3)stopBedroom()}else if(i===3)startBedroom()};host.append(b)})}
 
 rebuildBedroom();setStation(0);loadStationMedia();
 
