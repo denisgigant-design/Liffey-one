@@ -509,11 +509,22 @@ html.overlay-open #dock{opacity:0}
  .tour-copy{top:clamp(128px,18vh,172px)}
  .tour-copy h1{font-size:clamp(36px,10.2vw,50px)}
 }
+
+/* High-resolution resting views are exact matches for the supplied film end frames. */
+#station-still{position:absolute;inset:0;z-index:-2;pointer-events:none}
+#station-still img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .42s ease}
+#station-still img.active{opacity:1}
+@media(min-aspect-ratio:21/9){#station-still img{object-fit:contain;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}}
+@media(max-width:680px) and (orientation:portrait){
+ #station-still{inset:auto;left:50%;top:43.5%;width:100vw;height:clamp(230px,32dvh,300px);transform:translate(-50%,-50%);mask-image:linear-gradient(to bottom,transparent,#000 13%,#000 82%,transparent);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 13%,#000 82%,transparent)}
+ #station-still img{object-fit:cover;object-position:center}
+}
+@media(prefers-reduced-motion:reduce){#station-still img{transition:none!important}}
 </style></head><body>
 <div id="track" aria-hidden="true"></div>
 <main id="tour" aria-label="Scroll-controlled residence tour">
 <canvas id="film-surround" width="320" height="180" aria-hidden="true"></canvas><div id="visual"><img id="tour-poster" src="brand-tower.webp" alt=""><video id="v0" data-original="video-01.mp4" preload="auto" muted playsinline></video><video id="v1" data-original="video-02.mp4" preload="auto" muted playsinline></video><video id="v2" data-original="video-03.mp4" preload="auto" muted playsinline></video></div>
-<div id="bedroom-reel" aria-hidden="true"><img id="reel-a" src="brand-bedroom.webp" alt=""><img id="reel-b" alt=""></div><div class="tour-shade"></div>
+<div id="station-still" aria-hidden="true"><img id="terrace-still" src="brand-balcony.webp" alt=""><img id="living-still" src="brand-living-room.webp" alt=""></div><div id="bedroom-reel" aria-hidden="true"><img id="reel-a" src="brand-bedroom.webp" alt=""><img id="reel-b" alt=""></div><div class="tour-shade"></div>
 <header class="tour-head"><button id="tour-home" class="tour-logo" aria-label="Liffey One home"><svg viewBox="0 0 60 69" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 64V16L30 4l20 12v48M19 64V21l11-7 11 7v43M30 14v50M0 66h60"/></svg>LIFFEY ONE<small>DUBLIN · IRELAND</small></button><nav class="tour-nav" aria-label="Main navigation"><button id="tour-res">Residences</button><button id="tour-tower" class="active">The Tower</button><button id="tour-life">Lifestyle</button><button id="tour-location">Location</button><button id="tour-contact">Contact</button></nav><button class="outline" id="tour-enquire">Enquire now ↗</button></header>
 <section class="tour-copy"><div class="kicker" id="tour-kicker">Dublin Docklands</div><h1 id="tour-title">Above<br>the Liffey.</h1><p id="tour-desc">A refined collection of riverfront residences, overlooking the city.</p><div id="scroll-hint"><span>↓</span> Scroll to explore</div></section>
 <section id="dock" aria-label="Apartment showroom"><div class="dock-head"><h2>Apartment Collection</h2><button id="dock-all">View all residences ↗</button></div><div id="station-stage"><section class="station-panel feature-panel" id="tower-panel"><div class="station-tag">The building</div><button id="facilities-card" class="feature-photo"><img id="facilities-cover" src="brand-tower.webp" alt=""><span><strong>Discover Liffey One</strong><em id="facilities-sub">Architecture &amp; riverfront setting ↗</em></span></button></section><section class="station-panel feature-panel" id="terrace-panel"><div class="station-tag">The lifestyle</div><button id="terrace-card" class="feature-photo"><img src="brand-balcony.webp" alt=""><span><strong>Above the city</strong><em>Terrace &amp; changing light ↗</em></span></button></section><section id="residences-panel" class="station-panel"><div id="dock-grid" class="dock-grid"><button class="circle collection-arrow" id="collection-prev" aria-label="Previous apartment">←</button><button class="circle collection-arrow" id="collection-next" aria-label="Next apartment">→</button></div><div id="collection-dots" class="station-dots"></div><div id="station-perks">
@@ -611,7 +622,7 @@ function requestFrame(index,p){
 }
 function reveal(i){if(i!==activeVideo)return;const v=videos[i];if(v.readyState<2||v.seeking)return;
  if(rendered!==i){videos.forEach((item,j)=>item.classList.toggle('visible',j===i));rendered=i}
- paintSurround(v);
+ if(currentStation<0)paintSurround(v);
 }
 function sourceFallback(v){if(v.dataset.fallback==='yes')return false;v.dataset.fallback='yes';v.src=v.dataset.original;v.load();return true}
 videos.forEach((v,i)=>{
@@ -621,15 +632,18 @@ videos.forEach((v,i)=>{
  v.addEventListener('error',()=>{if(sourceFallback(v))return;if(i===activeVideo){$('tour-error').hidden=false;$('tour-error').textContent='Video could not load. The apartment showroom is still available.';}});
 });
 async function chooseFilms(){
- // All-intra H.264 keeps reverse seeks independent of preceding frames.
- // The original files remain untouched and are used if the optimized media isn't available.
- const raw='https://raw.githubusercontent.com/denisgigant-design/Liffey-one/main/scroll-film/';
- const local='scroll-film/';
- let root=null;
- try{const res=await fetch(local+'video-01.mp4',{method:'HEAD',cache:'no-store'});if(res.ok&&!(res.headers.get('content-type')||'').includes('text/html'))root=local;}catch{}
- if(!root){try{const res=await fetch(raw+'video-01.mp4',{method:'HEAD',cache:'no-store'});if(res.ok)root=raw;}catch{}}
- videos.forEach(v=>{v.src=(root||'')+v.dataset.original;if(!root)v.dataset.fallback='yes';v.load()});
- filmReady=true;schedule();
+ // Complete, independently seekable files are cached as blobs. This avoids
+ // repeated network range requests during forward and reverse scrubbing.
+ const jobs=videos.map(async(v,i)=>{
+  let blob=null;
+  for(const url of ['scroll-film/'+v.dataset.original,v.dataset.original]){
+   try{const response=await fetch(url);if(!response.ok)continue;const candidate=await response.blob();if(candidate.size<10000||candidate.type.includes('text/html'))continue;blob=candidate;break}catch{}
+  }
+  if(blob){v.dataset.blob='yes';v.src=URL.createObjectURL(new Blob([blob],{type:'video/mp4'}));}
+  else {v.dataset.fallback='yes';v.src=v.dataset.original;}
+  v.load();filmReady=true;schedule();
+ });
+ await Promise.allSettled(jobs);
 }
 chooseFilms();
 function update(){
@@ -651,7 +665,7 @@ function tick(now){
  const station=local<=.19?raw:local>=.82?raw+1:-1;setStation(station);
  let next=raw,time=t;if(local<=.19){next=raw===0?-1:raw-1;time=raw===0?0:1;}
  const scene=station>=0?station:Math.min(3,raw+(t>=.5?1:0));
- if(chapter!==scene){chapter=scene;const d=scenes[scene];$('tour-kicker').textContent=d[0];$('tour-title').textContent=d[1];$('tour-desc').textContent=d[2];stops.forEach((b,j)=>{b.classList.toggle('active',j===scene);b.setAttribute('aria-current',j===scene?'step':'false')});$('tour-tower').classList.toggle('active',scene===0);$('tour-life').classList.toggle('active',scene>0);$('scene-count').textContent=scene===3?'End of tour':'Scroll to explore';}
+ if(chapter!==scene){chapter=scene;const d=scenes[scene];$('tour-kicker').textContent=d[0];$('tour-title').textContent=d[1];$('tour-desc').textContent=d[2];stops.forEach((b,j)=>{b.classList.toggle('active',j===scene);b.setAttribute('aria-current',j===scene?'step':'false')});$('tour-tower').classList.toggle('active',scene===0);$('tour-life').classList.toggle('active',scene===1||scene===3);$('tour-res').classList.toggle('active',scene===2);$('scene-count').textContent=scene===3?'End of tour':'Scroll to explore';}
  if(next!==activeVideo){activeVideo=next;$('tour-error').hidden=true;if(next<0){videos.forEach(v=>v.classList.remove('visible'));rendered=-1;paintSurround($('tour-poster'))}}
  if(next>=0&&filmReady){requestFrame(next,time);
   // Prime the adjacent paused decoder before crossing a clip boundary in either direction.
@@ -720,12 +734,12 @@ $('lc-canvas').addEventListener('webglcontextlost',e=>{e.preventDefault();modelV
 collection.addEventListener('keydown',e=>{if(e.key==='Escape'){hideCollection();$('tour-res').focus({preventScroll:true})}else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setSelection(selected+(e.key==='ArrowRight'?1:-1))}});
 window.addEventListener('hashchange',()=>{if(location.hash==='#residences')showCollection();else hideCollection()});
 
-function setStation(i){if(currentStation===i)return;currentStation=i;const ids=['tower-panel','terrace-panel','residences-panel','bedroom-panel'];ids.forEach((id,j)=>{const el=$(id);el.classList.toggle('current',j===i);el.inert=j!==i;el.setAttribute('aria-hidden',String(j!==i))});document.querySelector('.tour-copy').classList.toggle('travelling',i<0);if(i===3){showBedroom(bedIndex);startBedroom()}else{stopBedroom();$('bedroom-reel').classList.remove('active')}}
+function setStation(i){if(currentStation===i)return;currentStation=i;$('terrace-still').classList.toggle('active',i===1);$('living-still').classList.toggle('active',i===2);if(i===1||i===2){const still=$(i===1?'terrace-still':'living-still');if(still.complete)paintSurround(still);else still.addEventListener('load',()=>{if(currentStation===i)paintSurround(still)},{once:true})}const ids=['tower-panel','terrace-panel','residences-panel','bedroom-panel'];ids.forEach((id,j)=>{const el=$(id);el.classList.toggle('current',j===i);el.inert=j!==i;el.setAttribute('aria-hidden',String(j!==i))});document.querySelector('.tour-copy').classList.toggle('travelling',i<0);if(i===3){showBedroom(bedIndex);startBedroom()}else{stopBedroom();$('bedroom-reel').classList.remove('active')}}
 function hideGalleryControls(){$('gallery-prev').hidden=$('gallery-next').hidden=$('gallery-dots').hidden=true}
 function showInterior(i=0){if(!detailItem?.photos?.length)return;plan.querySelector('.lc-plan-head .lc-kicker').textContent=detailItem.area?'The residences / interiors':'Liffey One / lifestyle';++modelTicket;mode='photo';photoIndex=(i+detailItem.photos.length)%detailItem.photos.length;const img=$('lc-render');img.hidden=false;img.removeAttribute('data-shape');img.src=detailItem.photos[photoIndex];img.alt=detailItem.name+' concept photograph';plan.querySelector('.lc-render').classList.add('photo-view');$('lc-canvas').hidden=true;$('lc-view-tools').hidden=true;$('lc-model').disabled=false;$('lc-model').textContent='Interactive 3D';$('lc-model').classList.remove('active');$('lc-static').classList.remove('active');$('lc-interior').classList.add('active');$('lc-model').setAttribute('aria-pressed','false');$('lc-static').setAttribute('aria-pressed','false');const multi=detailItem.photos.length>1;$('gallery-prev').hidden=$('gallery-next').hidden=$('gallery-dots').hidden=!multi;const dots=$('gallery-dots');dots.replaceChildren();if(multi)detailItem.photos.forEach((_,j)=>{const b=document.createElement('button');b.setAttribute('aria-label','Photograph '+(j+1));b.classList.toggle('active',j===photoIndex);b.onclick=()=>showInterior(j);dots.append(b)});plan.querySelector('.lc-note').textContent='Illustrative architectural photography';}
 function openFeature(d,from){stopBedroom();targetProgress=progress;window.scrollTo({top:progress/3*scrollSpan,behavior:'instant'});if(frameLoop){cancelAnimationFrame(frameLoop);frameLoop=0;}detailItem=d;returnFocus=from;$('lc-title').textContent=d.name;$('lc-area').textContent=d.description;$('lc-desc').textContent='';$('lc-interior').hidden=$('lc-static').hidden=$('lc-model').hidden=true;plan.querySelector('.lc-plan-switch').hidden=true;showInterior(0);if(!plan.open)plan.showModal();syncLock();}
 function rebuildBedroom(){const wrap=$('bedroom-thumbs'),dw=$('bedroom-dots');wrap.replaceChildren();dw.replaceChildren();bedButtons=[];bedDots=[];bedIndex=0;bedLayer=0;$('reel-a').src=bedroom.photos[0];$('reel-a').classList.add('active');$('reel-b').classList.remove('active');bedroom.photos.forEach((src,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','View bedroom photograph '+(i+1));const im=new Image();im.src=src;im.alt='';b.append(im);b.onclick=()=>{showBedroom(i);startBedroom()};wrap.append(b);bedButtons.push(b);const dot=document.createElement('button');dot.setAttribute('aria-label','Show bedroom photograph '+(i+1));dot.onclick=b.onclick;dw.append(dot);bedDots.push(dot)});showBedroom(0)}
-function showBedroom(i){if(!bedroom.photos.length)return;bedIndex=(i+bedroom.photos.length)%bedroom.photos.length;bedButtons.forEach((b,j)=>{b.classList.toggle('active',j===bedIndex);b.setAttribute('aria-pressed',String(j===bedIndex))});bedDots.forEach((b,j)=>b.classList.toggle('active',j===bedIndex));if(currentStation!==3)return;const reel=$('bedroom-reel'),layer=1-bedLayer,next=$('reel-'+(layer?'b':'a')),current=$('reel-'+(bedLayer?'b':'a')),src=bedroom.photos[bedIndex];if(current.getAttribute('src')===src&&current.classList.contains('active')){reel.classList.add('active');return}next.src=src;const ready=()=>{if(currentStation!==3||bedroom.photos[bedIndex]!==src)return;next.classList.add('active');current.classList.remove('active');bedLayer=layer;reel.classList.add('active')};if(next.complete&&next.naturalWidth)ready();else next.onload=ready}
+function showBedroom(i){if(!bedroom.photos.length)return;bedIndex=(i+bedroom.photos.length)%bedroom.photos.length;bedButtons.forEach((b,j)=>{b.classList.toggle('active',j===bedIndex);b.setAttribute('aria-pressed',String(j===bedIndex))});bedDots.forEach((b,j)=>b.classList.toggle('active',j===bedIndex));if(currentStation!==3)return;const reel=$('bedroom-reel'),layer=1-bedLayer,next=$('reel-'+(layer?'b':'a')),current=$('reel-'+(bedLayer?'b':'a')),src=bedroom.photos[bedIndex];if(current.getAttribute('src')===src&&current.classList.contains('active')){reel.classList.add('active');paintSurround(current);return}next.src=src;const ready=()=>{if(currentStation!==3||bedroom.photos[bedIndex]!==src)return;next.classList.add('active');current.classList.remove('active');bedLayer=layer;reel.classList.add('active');paintSurround(next)};if(next.complete&&next.naturalWidth)ready();else next.onload=ready}
 function stopBedroom(){clearInterval(bedTimer);bedTimer=0}
 function startBedroom(){stopBedroom();if(currentStation===3&&!reduceMotion&&!plan.open&&!enquiry.open&&!locationDialog.open&&bedroom.photos.length>1)bedTimer=setInterval(()=>showBedroom(bedIndex+1),5400)}
 async function loadStationMedia(){try{const response=await fetch('station-media/manifest.json');if(!response.ok)return;const m=await response.json();if(Array.isArray(m.bedroom)&&m.bedroom.length){bedroom.photos=m.bedroom;rebuildBedroom();if(currentStation===3)startBedroom()}if(Array.isArray(m.facilities)&&m.facilities.length){facilities.photos=m.facilities;$('facilities-cover').src=m.facilities[0];$('facilities-sub').textContent='Residents’ lounge & arrival spaces';facilities.description='Illustrative facilities concept'}if(m.apartments)data.forEach((d,i)=>{if(Array.isArray(m.apartments[d.key])&&m.apartments[d.key].length){d.photos=m.apartments[d.key];dockCards[i].querySelector('img').src=d.photos[0]}})}catch(e){console.warn('Optional gallery media unavailable',e)}}
