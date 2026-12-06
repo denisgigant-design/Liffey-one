@@ -698,6 +698,33 @@ html.overlay-open #room-hotspots{opacity:0;visibility:hidden}
  #lc-plan .lc-render:not(.photo-view) .drag-caption{bottom:-9px;font-size:7px}
 }
 @media(prefers-reduced-motion:reduce){#lc-plan .lc-render:not(.photo-view) #lc-render,#lc-plan .lc-render:not(.photo-view) #lc-canvas{transition:none}}
+
+/* Consistent compact action dock for both photos and interactive plans. */
+@media(max-width:760px) and (orientation:portrait){
+ #lc-plan .lc-plan-layout>div:nth-child(2),
+ #lc-plan:has(.lc-render:not(.photo-view)) .lc-plan-layout>div:nth-child(2){
+  left:14px;right:14px;transform:none;width:auto;max-width:none;bottom:max(66px,calc(env(safe-area-inset-bottom) + 60px));padding:10px 9px;
+  display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px;white-space:normal;
+  background:#211910a8;border:1px solid #c8a57248;border-radius:16px
+ }
+ #lc-plan .lc-area,#lc-plan:has(.lc-render:not(.photo-view)) .lc-area{font:500 19px/1.1 "Cormorant Garamond",Georgia,serif;text-align:center;max-width:100%;margin:0}
+ #lc-plan .lc-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:5px;margin:0}
+ #lc-plan .lc-actions .lc-outline{width:100%;min-width:0;min-height:38px;display:grid;place-items:center;line-height:1.15;text-align:center;font:500 clamp(9px,2.4vw,11px)/1.15 Manrope,Arial,sans-serif;letter-spacing:0;padding:5px 2px;white-space:normal;border-radius:8px}
+ #lc-plan .lc-actions .lc-outline[hidden]{display:none!important}
+ #lc-plan .lc-actions:has(#lc-interior[hidden]){grid-template-columns:1fr}
+ #lc-plan .lc-plan-switch{left:14px;right:14px;transform:none;width:auto;bottom:max(10px,env(safe-area-inset-bottom));gap:5px}
+ #lc-plan .lc-plan-switch button{min-height:40px;font-size:clamp(10px,3vw,12px);white-space:nowrap;flex:1}
+ #lc-plan .lc-note{display:none!important}
+ #lc-plan .lc-render:not(.photo-view){top:68%;height:21dvh}
+ #lc-plan .lc-render.photo-view{top:48%;height:38dvh;width:92vw}
+}
+@media(max-width:760px) and (max-height:720px) and (orientation:portrait){
+ #lc-plan .lc-render:not(.photo-view){top:65%;height:17dvh}
+ #lc-plan:has(.lc-render:not(.photo-view)) .lc-plan-head{top:49%}
+ #lc-plan .lc-render:not(.photo-view) .drag-caption{bottom:-9px;font-size:8px}
+ #lc-plan .lc-actions .lc-outline{min-height:32px}
+ #lc-plan .lc-plan-switch button{min-height:34px}
+}
 </style></head><body>
 <div id="track" aria-hidden="true"></div>
 <main id="tour" aria-label="Scroll-controlled residence tour">
@@ -743,7 +770,7 @@ layout(location=0) in vec3 p;layout(location=1) in vec3 normal;layout(location=2
 const FS=`#version 300 es
 precision highp float;in vec3 P,N;in vec2 UV;in vec4 S;uniform vec4 base;uniform float metallic,roughness,selected;uniform vec3 emission,eye,light;uniform sampler2D tex,shadow;uniform int textured;out vec4 frag;
 float shadowFactor(vec3 n){vec3 q=S.xyz/S.w*.5+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.||q.z>1.)return 1.;float bias=max(.00012,.00055*(1.-dot(n,light)));float result=0.;vec2 sz=1./vec2(textureSize(shadow,0));for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){float d=texture(shadow,q.xy+vec2(float(x),float(y))*sz*1.6).r;result+=q.z-bias>d?.43:1.;}return result/9.;}
-void main(){vec4 c=base;if(textured==1)c*=texture(tex,UV);vec3 n=normalize(N);if(!gl_FrontFacing)n=-n;vec3 v=normalize(eye-P),h=normalize(v+light);float nd=max(0.,dot(n,light));float shadowing=shadowFactor(n);float spec=pow(max(0.,dot(n,h)),mix(85.,8.,roughness));float rim=pow(1.-max(0.,dot(n,v)),3.);vec3 linear=pow(c.rgb,vec3(2.2));vec3 diffuse=linear*(.34+.23*max(n.y,0.)+shadowing*nd*1.04);vec3 reflection=mix(vec3(.20,.24,.29),vec3(.88,.77,.62),smoothstep(-.4,.8,reflect(-v,n).y));vec3 col=diffuse*(1.-metallic*.42)+spec*shadowing*mix(vec3(.08),linear*.65+vec3(.12),metallic)+reflection*metallic*.34+rim*.035+emission*.65+linear*max(0.,dot(n,normalize(vec3(.8,.4,-.6))))*.18;col=mix(col,vec3(.95,.50,.16)*(.55+nd*.45),selected*.64);col=pow(max(col,vec3(0.)),vec3(1./2.2));frag=vec4(clamp(col,0.,1.),c.a);}`;
+void main(){vec4 c=base;if(textured==1)c*=texture(tex,UV);vec3 n=normalize(N);if(!gl_FrontFacing)n=-n;vec3 v=normalize(eye-P),h=normalize(v+light);float nd=max(0.,dot(n,light));float shadowing=shadowFactor(n);float spec=pow(max(0.,dot(n,h)),mix(85.,8.,roughness));float rim=pow(1.-max(0.,dot(n,v)),3.);vec3 linear=pow(c.rgb,vec3(2.2));vec3 diffuse=linear*(.22+.16*max(n.y,0.)+shadowing*nd*.89)*vec3(1.12,1.02,.89);vec3 reflection=mix(vec3(.18,.15,.12),vec3(.88,.77,.62),smoothstep(-.4,.8,reflect(-v,n).y));vec3 col=diffuse*(1.-metallic*.42)+spec*shadowing*mix(vec3(.08),linear*.65+vec3(.12),metallic)+reflection*metallic*.34+rim*.035+emission*.65+linear*max(0.,dot(n,normalize(vec3(.8,.4,-.6))))*.18;col=mix(col,vec3(.95,.50,.16)*(.55+nd*.45),selected*.64);col=pow(max(col,vec3(0.)),vec3(1./2.2));frag=vec4(clamp(col,0.,1.),c.a);}`;
 const DEPTHVS=`#version 300 es
 layout(location=0) in vec3 p;uniform mat4 vp;void main(){gl_Position=vp*vec4(p,1.);}`;
 const DEPTHFS=`#version 300 es
@@ -754,28 +781,88 @@ function program(gl,vs,fs){const compile=(type,s)=>{let sh=gl.createShader(type)
 function parseGLB(buf){const d=new DataView(buf);if(d.getUint32(0,true)!==0x46546c67)throw Error('Not a GLB');const len=d.getUint32(12,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,len))),binStart=20+len+8;const component={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array},dims={SCALAR:1,VEC2:2,VEC3:3,VEC4:4};function get(i){const a=j.accessors[i],b=j.bufferViews[a.bufferView],T=component[a.componentType],n=dims[a.type],off=binStart+(b.byteOffset||0)+(a.byteOffset||0);if(b.byteStride&&b.byteStride!==n*T.BYTES_PER_ELEMENT){let x=new T(a.count*n);for(let k=0;k<a.count;k++)x.set(new T(buf,off+k*b.byteStride,n),k*n);return x;}return new T(buf,off,a.count*n);}return {j,get,buf,binStart};}
 function normals(p,idx){let n=new Float32Array(p.length);for(let k=0;k<idx.length;k+=3){let a=idx[k]*3,b=idx[k+1]*3,c=idx[k+2]*3,nn=cross([p[b]-p[a],p[b+1]-p[a+1],p[b+2]-p[a+2]],[p[c]-p[a],p[c+1]-p[a+1],p[c+2]-p[a+2]]);for(let i of [a,b,c])for(let q=0;q<3;q++)n[i+q]+=nn[q];}for(let i=0;i<n.length;i+=3)n.set(norm(Array.from(n.subarray(i,i+3))),i);return n;}
 
+
+// Reference-led reconstruction of the three furnished cutaways. All generated
+// pieces below are genuine 3D meshes, not billboarded floor-plan photos.
 function referenceGeometry(key,name,p,n){
- if(key!=='one-bedroom')return;
- let dx=0,dz=0,rot=0,cx=0,cz=0,mirror=false,sx=1,sz=1;
- if(/^Bath_/.test(name))dx=5.56;
- else if(/^Primary_bed/.test(name)){rot=Math.PI/2;cx=2.3;cz=1.65;dx=.38}
- else if(/^Primary_wardrobe/.test(name)){dz=2.14}
- else if(/^Kitchen_/.test(name)){dx=-1.52}
- else if(/^Island_/.test(name)){cx=-.7;cz=-3.3;dx=-1.1;dz=1.72;sz=1.55}
- else if(/^(Sofa__|Coffee_table)/.test(name)){mirror=true;cx=-.75;dz=.35}
- else if(/^Dining/.test(name)){dx=-.68;dz=1.26}
+ let dx=0,dz=0,rot=0,cx=0,cz=0,mirror=false,sx=1,sz=1,sy=1;
+ const one=key==='one-bedroom',pent=key==='penthouse';
+ if(one&&/^Bath_/.test(name))dx=5.56;
+ else if(one&&/^Primary_bed/.test(name)){rot=-Math.PI/2;cx=2.3;cz=1.65;dx=.24}
+ else if(one&&/^Primary_wardrobe/.test(name)){dz=2.14}
+ else if(one&&/^Kitchen_/.test(name)){dx=-1.52}
+ else if(!one&&/^Suite_(-1|1)_bed/.test(name)){const side=name.startsWith('Suite_-1')?-1:1;rot=-side*Math.PI/2;cx=side*(pent?6.45:4.25);cz=pent?2.60:1.75;dx=side*.16;dz=.25}
+ else if(!one&&/^Suite_(-1|1)_wardrobe/.test(name)){dz=pent?-1.35:-.2}
+ else if(!one&&/^Kitchen_(island|stool)/.test(name)){sx=pent?1.54:1.23;cx=pent?-.30:0;dz=.35}
+ else if(/^Rear_wall|^Side_walls|partition/.test(name)){sy=1.12}
+ else if(/^Terrace_planter/.test(name)){sy=1.40;sx=1.04}
  else return;
  const c=Math.cos(rot),q=Math.sin(rot);
- for(let i=0;i<p.length;i+=3){let x=(p[i]-cx)*sx,z=(p[i+2]-cz)*sz;if(mirror)x=-x;p[i]=cx+c*x-q*z+dx;p[i+2]=cz+q*x+c*z+dz;
- if(n){let a=n[i]/sx,b=n[i+2]/sz;if(mirror)a=-a;const nn=norm([c*a-q*b,n[i+1],q*a+c*b]);n[i]=nn[0];n[i+1]=nn[1];n[i+2]=nn[2]}}
+ for(let i=0;i<p.length;i+=3){let x=(p[i]-cx)*sx,z=(p[i+2]-cz)*sz;if(mirror)x=-x;p[i]=cx+c*x-q*z+dx;p[i+1]*=sy;p[i+2]=cz+q*x+c*z+dz;
+ if(n){let a=n[i]/sx,b=n[i+2]/sz;if(mirror)a=-a;const nn=norm([c*a-q*b,n[i+1]/sy,q*a+c*b]);n[i]=nn[0];n[i+1]=nn[1];n[i+2]=nn[2]}}
+}
+const referencePalette={concrete:[.43,.39,.33,1],oak:[.66,.53,.39,1],walnut:[.39,.27,.17,1],stone:[.72,.66,.57,1],glass:[.63,.69,.66,.20],bronze:[.33,.24,.14,1],plaster:[.77,.69,.58,1],charcoal:[.21,.19,.16,1],boucle:[.85,.78,.67,1],linen:[.83,.77,.68,1],white:[.93,.87,.78,1],rug:[.73,.65,.53,1],marble:[.82,.76,.66,1],ceramic:[.89,.84,.76,1],black:[.13,.12,.10,1]};
+function shouldRebuildNode(key,name){
+ if(/^(Sofa__|Secondary_sofa|Coffee_table|Dining__|Dining_chair)/.test(name))return true;
+ if(key==='penthouse'&&/^(Guest_bed|Guest_wardrobe)/.test(name))return true;
+ if(key==='one-bedroom'&&/^Island_/.test(name))return true;
+ if(/^(Terrace_chair|Terrace_table)/.test(name))return true;
+ return false
+}
+// Bevelled solid upholstery, stone slabs, oval tables, rugs and stools.
+function makeReferenceMeshes(key){
+ const one=key==='one-bedroom',pent=key==='penthouse',out=[];
+ function mesh(name,mat,p,n,idx,uv){out.push({name,material:mat,geometry:{p:new Float32Array(p),n:new Float32Array(n),idx:new Uint32Array(idx),uv:new Float32Array(uv)}})}
+ function rounded(name,mat,x,y,z,w,h,d,r=.1,yaw=0){
+  const p=[],n=[],idx=[],uv=[],half=[w/2,h/2,d/2],rad=Math.min(r,...half),N=7,c=Math.cos(yaw),s=Math.sin(yaw);
+  for(let axis=0;axis<3;axis++)for(const sign of [-1,1]){
+   const a=(axis+1)%3,b=(axis+2)%3,start=p.length/3;
+   for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const raw=[0,0,0];raw[axis]=sign*half[axis];raw[a]=(i/N*2-1)*half[a];raw[b]=(j/N*2-1)*half[b];const inner=raw.map((v,k)=>Math.max(-half[k]+rad,Math.min(half[k]-rad,v))),nn=norm(vsub(raw,inner)),v=vadd(inner,vmul(nn,rad));p.push(x+c*v[0]-s*v[2],y+v[1],z+s*v[0]+c*v[2]);n.push(c*nn[0]-s*nn[2],nn[1],s*nn[0]+c*nn[2]);uv.push(i/N,j/N)}
+   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=start+j*(N+1)+i,l=k+N+1;if(sign>0)idx.push(k,k+1,l,k+1,l+1,l);else idx.push(k,l,k+1,k+1,l,l+1)}
+  }mesh(name,mat,p,n,idx,uv)
+ }
+ function cylinder(name,mat,x,y,z,rx,rz,h,N=48){
+  const p=[],n=[],idx=[],uv=[];
+  for(let j=0;j<2;j++)for(let i=0;i<=N;i++){let a=i/N*Math.PI*2,c=Math.cos(a),s=Math.sin(a);p.push(x+rx*c,y+(j-.5)*h,z+rz*s);let nn=norm([c/rx,0,s/rz]);n.push(...nn);uv.push(i/N,j)}
+  for(let i=0;i<N;i++){let k=i,l=i+N+1;idx.push(k,l,k+1,k+1,l,l+1)}
+  for(let j=0;j<2;j++){let center=p.length/3;p.push(x,y+(j-.5)*h,z);n.push(0,j?1:-1,0);uv.push(.5,.5);for(let i=0;i<=N;i++){let a=i/N*Math.PI*2;p.push(x+rx*Math.cos(a),y+(j-.5)*h,z+rz*Math.sin(a));n.push(0,j?1:-1,0);uv.push(.5+.5*Math.cos(a),.5+.5*Math.sin(a));if(i<N){if(j)idx.push(center,center+i+2,center+i+1);else idx.push(center,center+i+1,center+i+2)}}}
+  mesh(name,mat,p,n,idx,uv)
+ }
+ function chair(x,z,a,scale=1){rounded('Upholstered chair seat','boucle',x,.39*scale,z,.62*scale,.18*scale,.64*scale,.085,a);rounded('Upholstered chair back','boucle',x-Math.sin(a)*.24*scale,.66*scale,z+Math.cos(a)*.24*scale,.60*scale,.43*scale,.20*scale,.09,a);for(let i of [-1,1])for(let j of [-1,1]){let u=i*.22*scale,v=j*.22*scale;cylinder('Bronze chair foot','bronze',x+Math.cos(a)*u-Math.sin(a)*v,.16*scale,z+Math.sin(a)*u+Math.cos(a)*v,.027,.027,.32*scale,12)}}
+ function sofa(cx,cz,rx,rz,from,to,N){const step=(to-from)/N;for(let i=0;i<N;i++){const a=from+(i+.5)*step,c=Math.cos(a),ss=Math.sin(a),yaw=a+Math.PI/2;const width=Math.hypot(rx*ss,rz*c)*Math.abs(step)*1.13;
+ rounded('Curved sofa upholstered base','boucle',cx+rx*c,.20,cz+rz*ss,width,.30,.80,.13,yaw);
+ rounded('Curved sofa individual seat','linen',cx+rx*c,.43,cz+rz*ss,width*.98,.20,.71,.09,yaw);
+ rounded('Curved sofa rounded back','boucle',cx+(rx+.30)*c,.72,cz+(rz+.30)*ss,width*1.10,.53,.30,.13,yaw);
+ if(i===1||i===N-2)rounded('Sofa scatter cushion','walnut',cx+(rx+.12)*c,.78,cz+(rz+.12)*ss,.36,.33,.15,.07,yaw);
+ }}
+ function table(x,z,rx,rz,count){cylinder('Oval marble dining top','marble',x,.77,z,rx,rz,.09);cylinder('Dining pedestal','walnut',x,.37,z,.22,.22,.71);for(let i=0;i<count;i++){const a=i/count*Math.PI*2;chair(x+(rx+.40)*Math.cos(a),z+(rz+.40)*Math.sin(a),a-Math.PI/2,.84)}cylinder('Dining centerpiece','ceramic',x,.92,z,.12,.12,.21);for(let i=0;i<5;i++){let a=i*2.4;rounded('Dining flowers','white',x+.12*Math.cos(a),1.08,z+.12*Math.sin(a),.17,.17,.17,.08)}}
+ function coffee(x,z,rx=.5){cylinder('Bronze coffee table pedestal','bronze',x,.15,z,rx*.74,rx*.74,.28);cylinder('Round marble coffee table','marble',x,.32,z,rx,rx,.085);rounded('Table book','walnut',x-.15,.39,z+.10,.25,.045,.18,.01,.3);cylinder('Table vase','ceramic',x+.12,.49,z-.05,.09,.09,.24);for(let i=0;i<5;i++){let a=i*2.4;rounded('Coffee table flowers','white',x+.12+.085*Math.cos(a),.65,z-.05+.085*Math.sin(a),.14,.14,.14,.065)}}
+ function stool(x,z){cylinder('Island stool upholstered seat','boucle',x,.58,z,.21,.21,.13);for(let i=0;i<4;i++){let a=i*Math.PI/2;cylinder('Island stool bronze legs','bronze',x+.15*Math.cos(a),.27,z+.15*Math.sin(a),.024,.024,.52,12)}}
+ function carpet(x,z,w,d){rounded('Woven area rug','rug',x,.065,z,w,.045,d,.02)}
+ if(one){
+  carpet(-.95,2.00,2.9,3.0);sofa(-1.05,1.98,.91,.92,-1.47,1.43,7);coffee(-1.16,2.0,.48);chair(-2.01,3.0,.65,.84);table(-2.70,.0,.55,.55,4);
+  rounded('Kitchen island timber base','walnut',-1.42,.46,-1.65,1.95,.87,.88,.06);rounded('Kitchen island marble top','marble',-1.42,.94,-1.65,2.07,.10,.98,.04);rounded('Inset kitchen sink','steel',-1.42,1.00,-1.65,.43,.018,.32,.01);for(let i=0;i<3;i++)stool(-2.05+i*.63,-.94);
+  chair(1.05,4.92,Math.PI,.90);chair(2.18,4.92,Math.PI,.90);coffee(1.60,5.25,.25)
+ }else if(!pent){
+  carpet(-1.20,2.28,3.0,3.4);sofa(-1.30,2.15,1.01,1.27,-1.65,1.40,8);coffee(-1.64,2.20,.52);chair(-2.05,.48,.5,.82);chair(-2.07,1.52,.3,.80);
+  table(1.27,.45,.69,1.06,6);table(-3.55,5.08,.48,.48,4);
+  rounded('Terrace double chaise','boucle',3.65,.33,5.18,1.45,.38,.72,.14,-.10);rounded('Terrace chaise back','linen',4.16,.60,5.12,.42,.49,.72,.12,-.10)
+ }else{
+  carpet(-2.62,2.28,4.1,3.95);sofa(-2.27,2.15,1.24,1.47,-1.66,1.48,9);coffee(-2.67,2.16,.63);chair(-3.54,.40,.65,.98);chair(-3.54,3.38,2.45,.98);
+  table(2.0,2.0,.84,1.40,8);table(-3.35,-3.02,.58,.61,3);
+  table(-5.4,6.32,.63,.63,4);rounded('Curved terrace sofa base','boucle',3.65,.32,6.77,2.30,.42,.77,.22);rounded('Curved terrace sofa back','linen',3.65,.69,7.01,2.30,.50,.30,.12);chair(2.1,6.7,1.6,.9);cylinder('Terrace fire bowl','bronze',3.70,.24,6.04,.43,.43,.28);cylinder('Fire bowl inner','black',3.70,.39,6.04,.33,.33,.045);
+  // Reference penthouse has two bedrooms, with a bathroom at rear left.
+  rounded('Left ensuite floor','stone',-6.80,.08,-3.40,2.6,.09,2.7,.025);rounded('Left ensuite vanity','walnut',-7.40,.45,-2.62,1.05,.84,.52,.06);rounded('Left ensuite vanity stone','marble',-7.4,.91,-2.62,1.12,.10,.59,.03);rounded('Left ensuite basin','ceramic',-7.4,.98,-2.62,.49,.14,.34,.08);rounded('Left ensuite shower base','stone',-6.45,.13,-4.35,.95,.18,.95,.03);rounded('Left ensuite shower glass','glass',-6.90,.94,-4.35,.035,1.6,.95,.012);rounded('Left ensuite wc','ceramic',-5.73,.30,-3.20,.40,.48,.64,.14);
+ }
+ return out
 }
 const referenceCameras={'one-bedroom':{angle:-.52,elevation:.91,zoom:1.04},'two-bedroom':{angle:-.32,elevation:.91,zoom:.90},penthouse:{angle:0,elevation:.96,zoom:.90}};
 
 class Viewer{
-constructor(canvas){this.canvas=canvas;const gl=this.gl=canvas.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:false,premultipliedAlpha:false});if(!gl)throw Error('WebGL2 is not available');this.p=program(gl,VS,FS);this.depth=program(gl,DEPTHVS,DEPTHFS);this.pickP=program(gl,DEPTHVS,PICKFS);this.objects=[];this.angle=.65;this.elevation=.79;this.zoom=1;this.selected='';this.light=norm([-.48,1,.68]);this.shadowSize=2048;const t=this.shadow=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,this.shadowSize,this.shadowSize,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);this.fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,this.fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);this.white=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.white);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));this.listen();}
+constructor(canvas){this.canvas=canvas;const gl=this.gl=canvas.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:false,premultipliedAlpha:false});if(!gl)throw Error('WebGL2 is not available');this.p=program(gl,VS,FS);this.depth=program(gl,DEPTHVS,DEPTHFS);this.pickP=program(gl,DEPTHVS,PICKFS);this.objects=[];this.angle=.65;this.elevation=.79;this.zoom=1;this.selected='';this.light=norm([-.55,1,.48]);this.shadowSize=2048;const t=this.shadow=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,this.shadowSize,this.shadowSize,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);this.fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,this.fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);this.white=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.white);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));this.listen();}
 listen(){const c=this.canvas;let drag=null;c.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,a:this.angle,h:this.elevation,moved:false};c.setPointerCapture(e.pointerId);});c.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;if(drag.moved){this.angle=drag.a-dx*.009;this.elevation=Math.max(.12,Math.min(1.48,drag.h+dy*.008));this.draw();}});c.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&this.onPick){let r=c.getBoundingClientRect();this.onPick(this.pick((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height));}drag=null;});c.addEventListener('pointercancel',()=>drag=null);new ResizeObserver(()=>this.draw()).observe(c);}
 async load(url,key){const token=this.loadToken=(this.loadToken||0)+1;const gl=this.gl;const {j,get,buf,binStart}=parseGLB(url);let textures=await Promise.all((j.textures||[]).map(async t=>{const im=j.images[t.source],bv=j.bufferViews[im.bufferView];let bitmap=await createImageBitmap(new Blob([new Uint8Array(buf,binStart+(bv.byteOffset||0),bv.byteLength)],{type:im.mimeType}));let tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bitmap);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.generateMipmap(gl.TEXTURE_2D);bitmap.close();return tex;}));
-if(token!==this.loadToken){for(let t of textures)gl.deleteTexture(t);return 0;}for(let o of this.objects){gl.deleteVertexArray(o.vao);o.buffers.forEach(b=>gl.deleteBuffer(b));}for(let t of this.textures||[])gl.deleteTexture(t);this.textures=textures;this.objects=[];let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];const sourceNodes=j.nodes.slice();if(key==='one-bedroom'){for(const node of j.nodes){if(/^Kitchen_(base|counter)__/.test(node.name||''))sourceNodes.push({...node,name:node.name.replace('Kitchen_','Island_')})}}for(let node of sourceNodes){if(node.mesh===undefined)continue;for(let pr of j.meshes[node.mesh].primitives){let p=get(pr.attributes.POSITION),idx=get(pr.indices),n=pr.attributes.NORMAL!==undefined?get(pr.attributes.NORMAL):normals(p,idx),uv=pr.attributes.TEXCOORD_0!==undefined?get(pr.attributes.TEXCOORD_0):new Float32Array(p.length/3*2);p=new Float32Array(p);n=new Float32Array(n);referenceGeometry(key,node.name||'',p,n);let vao=gl.createVertexArray();gl.bindVertexArray(vao);let buffers=[];for(let [i,arr,s] of [[0,p,3],[1,n,3],[2,uv,2]]){let b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,s,gl.FLOAT,false,0,0);}let b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);let m=j.materials?.[pr.material]||{},mr=m.pbrMetallicRoughness||{},lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let k=0;k<p.length;k++){let a=k%3;lo[a]=Math.min(lo[a],p[k]);hi[a]=Math.max(hi[a],p[k]);min[a]=Math.min(min[a],p[k]);max[a]=Math.max(max[a],p[k]);}this.objects.push({name:node.name||j.meshes[node.mesh].name,vao,buffers,count:idx.length,type:idx instanceof Uint32Array?gl.UNSIGNED_INT:idx instanceof Uint16Array?gl.UNSIGNED_SHORT:gl.UNSIGNED_BYTE,base:mr.baseColorFactor||[1,1,1,1],metal:mr.metallicFactor??0,rough:mr.roughnessFactor??.8,emit:m.emissiveFactor||[0,0,0],texture:textures[mr.baseColorTexture?.index],transparent:m.alphaMode==='BLEND'||(mr.baseColorFactor?.[3]??1)<.999,center:vmul(vadd(lo,hi),.5),corners:[0,1,2,3,4,5,6,7].map(i=>[i&1?hi[0]:lo[0],i&2?hi[1]:lo[1],i&4?hi[2]:lo[2]])});}}
+if(token!==this.loadToken){for(let t of textures)gl.deleteTexture(t);return 0;}for(let o of this.objects){gl.deleteVertexArray(o.vao);o.buffers.forEach(b=>gl.deleteBuffer(b));}for(let t of this.textures||[])gl.deleteTexture(t);this.textures=textures;this.objects=[];let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];const sourceNodes=j.nodes.filter(node=>node.mesh!==undefined&&!shouldRebuildNode(key,node.name||'')).concat(makeReferenceMeshes(key));for(let node of sourceNodes){for(let pr of node.geometry?[{material:j.materials.findIndex(m=>m.name===node.material)}]:j.meshes[node.mesh].primitives){let p,idx,n,uv;if(node.geometry){({p,idx,n,uv}=node.geometry)}else{p=new Float32Array(get(pr.attributes.POSITION));idx=get(pr.indices);n=new Float32Array(pr.attributes.NORMAL!==undefined?get(pr.attributes.NORMAL):normals(p,idx));uv=pr.attributes.TEXCOORD_0!==undefined?get(pr.attributes.TEXCOORD_0):new Float32Array(p.length/3*2);referenceGeometry(key,node.name||'',p,n)}let vao=gl.createVertexArray();gl.bindVertexArray(vao);let buffers=[];for(let [i,arr,s] of [[0,p,3],[1,n,3],[2,uv,2]]){let b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,s,gl.FLOAT,false,0,0);}let b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);let m=j.materials?.[pr.material]||{},mr=m.pbrMetallicRoughness||{},lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let k=0;k<p.length;k++){let a=k%3;lo[a]=Math.min(lo[a],p[k]);hi[a]=Math.max(hi[a],p[k]);min[a]=Math.min(min[a],p[k]);max[a]=Math.max(max[a],p[k]);}this.objects.push({name:node.name||j.meshes[node.mesh].name,vao,buffers,count:idx.length,type:idx instanceof Uint32Array?gl.UNSIGNED_INT:idx instanceof Uint16Array?gl.UNSIGNED_SHORT:gl.UNSIGNED_BYTE,base:node.geometry?(referencePalette[node.material]||mr.baseColorFactor||[1,1,1,1]):(mr.baseColorFactor||[1,1,1,1]),metal:node.geometry?(node.material==='bronze'?.55:.02):(mr.metallicFactor??0),rough:node.geometry?(node.material==='marble'?.37:.79):(mr.roughnessFactor??.8),emit:m.emissiveFactor||[0,0,0],texture:node.geometry?null:textures[mr.baseColorTexture?.index],transparent:node.material==='glass'||m.alphaMode==='BLEND'||(mr.baseColorFactor?.[3]??1)<.999,center:vmul(vadd(lo,hi),.5),corners:[0,1,2,3,4,5,6,7].map(i=>[i&1?hi[0]:lo[0],i&2?hi[1]:lo[1],i&4?hi[2]:lo[2]])});}}
 this.center=vmul(vadd(min,max),.5);this.radius=Math.hypot(...vsub(max,min))/2;this.size=vsub(max,min);this.fitKey='';this.fitScale=0;this.zoom=1;this.fitVertices=this.objects.flatMap(o=>o.corners||[]);this.selected='';this.makeShadow();return this.objects.length;}
 setUniform(p,n,val){const gl=this.gl,l=gl.getUniformLocation(p,n);if(l===null)return;if(typeof val==='number')gl.uniform1f(l,val);else if(val.length===16)gl.uniformMatrix4fv(l,false,val);else if(val.length===4)gl.uniform4fv(l,val);else if(val.length===3)gl.uniform3fv(l,val);}
 makeShadow(){const gl=this.gl,r=this.radius*1.05,eye=vadd(this.center,vmul(this.light,r*2.7));this.lightVP=mul(ortho(-r,r,-r,r,.01,r*5.5),look(eye,this.center));gl.bindFramebuffer(gl.FRAMEBUFFER,this.fbo);gl.viewport(0,0,this.shadowSize,this.shadowSize);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(this.depth);this.setUniform(this.depth,'vp',this.lightVP);for(let o of this.objects){if(o.transparent)continue;gl.bindVertexArray(o.vao);gl.drawElements(gl.TRIANGLES,o.count,o.type,0);}gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
