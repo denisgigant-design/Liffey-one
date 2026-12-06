@@ -84,8 +84,8 @@ jobs:
               page.on('pageerror',e=>errors.push(name+': '+e.message));
               await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
               await page.waitForFunction(()=>document.querySelector('#tower-panel')?.classList.contains('current'));
-              const panels=['tower','terrace','residences','bedroom'];
-              for(let i=0;i<4;i++){
+              const panels=['tower','terrace','residences','bedroom','facilities'];
+              for(let i=0;i<5;i++){
                 await page.locator('#stops button').nth(i).click();
                 await page.waitForFunction(p=>document.querySelector('#'+p+'-panel')?.classList.contains('current'),panels[i],{timeout:10000});
                 await page.waitForTimeout(1300);
@@ -96,6 +96,13 @@ jobs:
               assert.equal(await page.locator('#bedroom-thumbs button').count(),4,'Four bedroom thumbnails');
               await page.locator('#stops button').nth(2).click();
               await page.waitForFunction(()=>document.querySelector('#residences-panel')?.classList.contains('current'));
+              assert.equal(await page.locator('#plan-grid .plan-plinth').count(),3,'Three glass platforms');
+              await page.locator('#plan-grid .plan-plinth.active').click();
+              await page.waitForFunction(()=>document.getElementById('lc-plan').open);
+              assert.equal(await page.locator('#lc-render').getAttribute('data-shape'),'two-bedroom');
+              await page.locator('#lc-close').click();
+              await page.waitForFunction(()=>!document.getElementById('lc-plan').open);
+              await page.locator('#mode-photos').click();
               assert.equal(await page.locator('#dock-grid .dock-card').count(),3,'Three residence photos');
               await page.locator('#collection-next').click();
               assert.equal(await page.locator('#dock-grid .dock-card.active').count(),1);
@@ -115,6 +122,10 @@ jobs:
               await page.waitForFunction(()=>!document.getElementById('lc-plan').open);
               assert.equal(await page.locator('#residences-panel.current').count(),1);
               console.log(name+' PASS: stations, three cards, four bedroom stills, carousel, interior/floor plan and return');
+              assert.equal(await page.locator('#facility-grid .amenity-card').count(),4,'Four amenities');
+              await page.locator('#stops button').nth(3).click();
+              await page.waitForFunction(()=>document.querySelector('#bedroom-panel').classList.contains('current'));
+              assert.ok(await page.locator('#room-hotspots .material-tag').count()>0,'Bedroom material highlights');
               await page.close();
             }
             await browser.close();
@@ -133,7 +144,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import os, glob, base64, subprocess
-          for p in glob.glob('qa-screens/*residences.jpg')+glob.glob('qa-screens/*bedroom.jpg')+glob.glob('qa-screens/*tower.jpg')+glob.glob('qa-screens/*terrace.jpg'):
+          for p in glob.glob('qa-screens/*residences.jpg')+glob.glob('qa-screens/*bedroom.jpg')+glob.glob('qa-screens/*tower.jpg')+glob.glob('qa-screens/*terrace.jpg')+glob.glob('qa-screens/*facilities.jpg'):
               out='/tmp/review-'+os.path.basename(p)
               subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',p,'-vf','scale=640:-2','-q:v','5',out],check=True)
               print('QA_IMAGE '+os.path.basename(p)+' '+base64.b64encode(open(out,'rb').read()).decode())
