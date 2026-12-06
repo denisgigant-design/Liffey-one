@@ -337,10 +337,61 @@ html.overlay-open .tour-copy{opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.dock-card .dock-object{transition:none}}
 
+
+/* Brochure layout and responsive film surround. */
+#tour{background:#191511}
+#tour:before{background:radial-gradient(ellipse at 50% 44%,#51402e,#241b14 58%,#171310 100%)}
+#film-surround{position:absolute;inset:-9%;z-index:-4;width:118%;height:118%;object-fit:cover;filter:blur(48px) saturate(.76) brightness(.46);opacity:.84;pointer-events:none}
+#visual{top:48%;width:min(106vw,188.4444dvh);transform:translate(-50%,-50%);mask-image:linear-gradient(to right,transparent,#000 5.5%,#000 94.5%,transparent),linear-gradient(to bottom,transparent,#000 10%,#000 87%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 5.5%,#000 94.5%,transparent),linear-gradient(to bottom,transparent,#000 10%,#000 87%,transparent);mask-composite:intersect;-webkit-mask-composite:source-in}
+#visual video{transition:none!important}
+.tour-shade{background:linear-gradient(180deg,#17120d85,transparent 23%,transparent 65%,#17131052 84%,#17131099)}
+.tour-logo{font-size:clamp(34px,4.2vw,65px)}
+.tour-copy h1{font-size:clamp(25px,2.8vw,43px)}
+#dock{width:min(760px,68vw);bottom:clamp(32px,8vh,92px);gap:7px}
+.dock-head h2{font-size:clamp(17px,1.55vw,23px)}
+.dock-grid{gap:clamp(14px,3vw,40px)}
+.dock-card .dock-object{height:clamp(70px,12.5vh,132px);filter:drop-shadow(0 6px 9px #0e090790)}
+.dock-card:nth-child(1) .dock-object img{max-width:83%}
+.dock-card strong{font-size:clamp(10px,1vw,13px)}
+.dock-card em{font-size:13px}
+#stops button{border-top-color:#cdb38e35}
+#lc-plan .lc-render{width:min(82vw,1100px);height:min(64vh,640px)}
+#lc-plan .lc-plan-head,#lc-plan .lc-plan-switch,#lc-plan .lc-plan-layout>div:nth-child(2){animation:brochure-in .32s ease-out both}
+@keyframes brochure-in{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+#lc-plan .lc-plan-layout>div:nth-child(2){background:#21180e42;border-color:#c8a57233;box-shadow:none}
+@media(min-width:1000px) and (min-height:600px){
+ .tour-head{top:max(20px,calc((100dvh - min(100dvh,59.625vw))/2 + 8px))}
+ #dock{bottom:clamp(34px,8vh,100px)}
+ .dock-card .dock-object{height:clamp(90px,13.5vh,145px)}
+}
+@media(max-width:850px){#dock{width:80vw;bottom:8vh}.dock-card .dock-object{height:clamp(62px,11vh,110px)}}
+@media(max-width:600px) and (orientation:portrait){
+ #visual{top:43%;width:100vw}
+ #film-surround{filter:blur(38px) saturate(.68) brightness(.41);opacity:.7}
+ .tour-logo{font-size:34px}
+ #dock{top:calc(43% + 28.125vw - 56px);bottom:auto;width:calc(100vw - 48px);gap:8px}
+ .dock-grid{gap:13px}
+ .dock-card .dock-object{height:clamp(45px,13vw,68px)}
+ .dock-card:nth-child(1) .dock-object img{max-width:87%}
+ .dock-card strong{font-size:9px;letter-spacing:.015em}
+ .dock-card em{font-size:12px}
+ .dock-head h2{font-size:20px}
+ #lc-plan .lc-render{width:98vw;height:44dvh;top:44%}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #visual{width:min(106vw,188.4444dvh)}
+ .tour-logo{font-size:25px}
+ #dock{left:auto;right:var(--pad);transform:none;width:52%;bottom:5%;gap:3px}
+ .dock-grid{gap:8px}.dock-card .dock-object{height:clamp(38px,12vh,62px)}
+ .dock-card strong{font-size:9px}.dock-card em{font-size:10px}
+ .dock-head h2{font-size:16px}
+ #lc-plan .lc-render{width:66vw;height:60vh}
+}
+@media(prefers-reduced-motion:reduce){#lc-plan *{animation:none!important}}
 </style></head><body>
 <div id="track" aria-hidden="true"></div>
 <main id="tour" aria-label="Scroll-controlled residence tour">
-<div id="visual"><img id="tour-poster" src="brand-tower.webp" alt=""><video id="v0" src="video-01.mp4" preload="auto" muted playsinline></video><video id="v1" src="video-02.mp4" preload="auto" muted playsinline></video><video id="v2" src="video-03.mp4" preload="auto" muted playsinline></video></div>
+<canvas id="film-surround" width="320" height="180" aria-hidden="true"></canvas><div id="visual"><img id="tour-poster" src="brand-tower.webp" alt=""><video id="v0" data-original="video-01.mp4" preload="auto" muted playsinline></video><video id="v1" data-original="video-02.mp4" preload="auto" muted playsinline></video><video id="v2" data-original="video-03.mp4" preload="auto" muted playsinline></video></div>
 <div class="tour-shade"></div>
 <header class="tour-head"><button id="tour-home" class="tour-logo" aria-label="Liffey One home"><svg viewBox="0 0 60 69" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 64V16L30 4l20 12v48M19 64V21l11-7 11 7v43M30 14v50M0 66h60"/></svg>LIFFEY ONE<small>DUBLIN · IRELAND</small></button><nav class="tour-nav" aria-label="Main navigation"><button id="tour-res">Residences</button><button id="tour-tower" class="active">The Tower</button><button id="tour-life">Lifestyle</button><button id="tour-location">Location</button><button id="tour-contact">Contact</button></nav><button class="outline" id="tour-enquire">Enquire now ↗</button></header>
 <section class="tour-copy"><div class="kicker" id="tour-kicker">Dublin Docklands</div><h1 id="tour-title">Above<br>the Liffey.</h1><p id="tour-desc">A refined collection of riverfront residences, overlooking the city.</p><div id="scroll-hint"><span>↓</span> Scroll to explore</div></section>
@@ -417,44 +468,80 @@ const tour=$('tour'),collection=$('lc'),plan=$('lc-plan'),enquiry=$('enquiry'),l
 let selected=1,returnFocus=null,modelViewer=null,modelTicket=0,mode='plan',progress=0,activeVideo=-1,rendered=-1,queued=false,chapter=-1,scrollSpan=1,requested=[0,0,0];
 const cache=new Map();
 const syncLock=()=>{document.documentElement.classList.toggle('overlay-open',!collection.hidden||plan.open||enquiry.open||locationDialog.open);tour.inert=!collection.hidden;};
-function setTrack(){const h=window.innerHeight;scrollSpan=Math.max(2000,h*4.5);$('track').style.height=(scrollSpan+h)+'px';}
-function jump(p){window.scrollTo({top:Math.max(0,Math.min(3,p))/3*scrollSpan,behavior:'instant'});update();}
+
+let targetProgress=0,frameLoop=0,lastTick=0,backdrop=$('film-surround'),backCtx=backdrop.getContext('2d',{alpha:false}),filmReady=false;
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function paintSurround(source){if(!source)return;try{const w=source.videoWidth||source.naturalWidth,h=source.videoHeight||source.naturalHeight;if(!w||!h)return;backCtx.drawImage(source,0,0,320,180)}catch{}}
+$('tour-poster').addEventListener('load',()=>{if(rendered<0)paintSurround($('tour-poster'))});if($('tour-poster').complete)paintSurround($('tour-poster'));
+function setTrack(){const h=window.innerHeight;scrollSpan=Math.max(2700,h*5.4);$('track').style.height=(scrollSpan+h)+'px';}
+function jump(p){targetProgress=Math.max(0,Math.min(3,p));window.scrollTo({top:targetProgress/3*scrollSpan,behavior:'instant'});schedule();}
 function requestFrame(index,p){
- const v=videos[index];
- requested[index]=p;
+ const v=videos[index];requested[index]=p;
  if(v.readyState<1||!Number.isFinite(v.duration))return;
  const t=Math.max(0,Math.min(v.duration-.035,p*(v.duration-.035)));
- if(!v.seeking&&Math.abs(v.currentTime-t)>.025){try{v.currentTime=t;}catch{}}
+ if(!v.seeking&&Math.abs(v.currentTime-t)>.014){try{v.currentTime=t;}catch{}}
  else if(!v.seeking&&v.readyState>=2&&index===activeVideo){reveal(index);}
 }
-function reveal(i){if(i!==activeVideo)return;if(rendered===i)return;videos.forEach((v,j)=>v.classList.toggle('visible',j===i));rendered=i;}
+function reveal(i){if(i!==activeVideo)return;const v=videos[i];if(v.readyState<2||v.seeking)return;
+ if(rendered!==i){videos.forEach((item,j)=>item.classList.toggle('visible',j===i));rendered=i}
+ paintSurround(v);
+}
+function sourceFallback(v){if(v.dataset.fallback==='yes')return false;v.dataset.fallback='yes';v.src=v.dataset.original;v.load();return true}
 videos.forEach((v,i)=>{
  v.pause();v.addEventListener('loadedmetadata',()=>requestFrame(i,requested[i]));
  v.addEventListener('loadeddata',()=>{if(i===activeVideo){requestFrame(i,requested[i]);if(!v.seeking)reveal(i)}});
- v.addEventListener('seeked',()=>{if(i===activeVideo){reveal(i);requestFrame(i,requested[i]);}});
- v.addEventListener('error',()=>{if(i===activeVideo){$('tour-error').hidden=false;$('tour-error').textContent='Video could not load. The apartment showroom is still available.';}});
+ v.addEventListener('seeked',()=>{if(i===activeVideo){reveal(i);if(frameLoop===0)requestFrame(i,requested[i]);}});
+ v.addEventListener('error',()=>{if(sourceFallback(v))return;if(i===activeVideo){$('tour-error').hidden=false;$('tour-error').textContent='Video could not load. The apartment showroom is still available.';}});
 });
+async function chooseFilms(){
+ // All-intra H.264 keeps reverse seeks independent of preceding frames.
+ // The original files remain untouched and are used if the optimized media isn't available.
+ const raw='https://raw.githubusercontent.com/denisgigant-design/Liffey-one/main/scroll-film/';
+ const local='scroll-film/';
+ let root=null;
+ try{const res=await fetch(local+'video-01.mp4',{method:'HEAD',cache:'no-store'});if(res.ok&&!(res.headers.get('content-type')||'').includes('text/html'))root=local;}catch{}
+ if(!root){try{const res=await fetch(raw+'video-01.mp4',{method:'HEAD',cache:'no-store'});if(res.ok)root=raw;}catch{}}
+ videos.forEach(v=>{v.src=(root||'')+v.dataset.original;if(!root)v.dataset.fallback='yes';v.load()});
+ filmReady=true;schedule();
+}
+chooseFilms();
 function update(){
- queued=false;if(plan.open||enquiry.open||locationDialog.open)return;progress=Math.max(0,Math.min(3,window.scrollY/scrollSpan*3));
+ queued=false;
+ if(plan.open||enquiry.open||locationDialog.open)return;
+ targetProgress=Math.max(0,Math.min(3,window.scrollY/scrollSpan*3));
+ if(!frameLoop){lastTick=0;frameLoop=requestAnimationFrame(tick)}
+}
+function tick(now){
+ frameLoop=0;
+ if(plan.open||enquiry.open||locationDialog.open){lastTick=0;return;}
+ const dt=lastTick?Math.min(48,now-lastTick):16.7;lastTick=now;
+ const diff=targetProgress-progress;
+ const step=reduceMotion?diff:diff*(1-Math.exp(-dt/86));
+ progress=Math.abs(diff)<.0008?targetProgress:progress+step;
+ // No dead zone at the clips' boundaries; keep each end frame as a brief rest.
  const raw=Math.min(2,Math.floor(progress)),local=progress-raw;
- // Each original clip uses its full timeline, with a short hold at each room.
- const t=Math.max(0,Math.min(1,(local-.08)/.82));
- const next=progress<.015?-1:raw;
- const scene=progress<.08?0:Math.min(3,raw+(t>=.48?1:0));
+ const t=Math.max(0,Math.min(1,(local-.025)/.95));
+ const next=progress<.003?-1:raw;
+ const scene=progress<.045?0:Math.min(3,raw+(t>=.48?1:0));
  if(chapter!==scene){chapter=scene;const d=scenes[scene];$('tour-kicker').textContent=d[0];$('tour-title').textContent=d[1];$('tour-desc').textContent=d[2];stops.forEach((b,j)=>{b.classList.toggle('active',j===scene);b.setAttribute('aria-current',j===scene?'step':'false')});$('tour-tower').classList.toggle('active',scene===0);$('tour-life').classList.toggle('active',scene>0);$('scene-count').textContent=scene===3?'End of tour':'Scroll to explore';}
- if(next!==activeVideo){activeVideo=next;$('tour-error').hidden=true;if(next<0){videos.forEach(v=>v.classList.remove('visible'));rendered=-1;}}
- if(next>=0)requestFrame(next,t);
- $('scrub').value=String(Math.round(progress*1000));$('scrub').style.setProperty('--progress',(progress/3*100)+'%');
+ if(next!==activeVideo){activeVideo=next;$('tour-error').hidden=true;if(next<0){videos.forEach(v=>v.classList.remove('visible'));rendered=-1;paintSurround($('tour-poster'))}}
+ if(next>=0&&filmReady){requestFrame(next,t);
+  // Prime the adjacent paused decoder before crossing a clip boundary in either direction.
+  if(t>.85&&next<2)requestFrame(next+1,0);else if(t<.15&&next>0)requestFrame(next-1,1);
+ }
+ $('scrub').value=String(Math.round(targetProgress*1000));$('scrub').style.setProperty('--progress',(progress/3*100)+'%');
+ if(Math.abs(targetProgress-progress)>.0008){frameLoop=requestAnimationFrame(tick)}else{lastTick=0}
 }
 function schedule(){if(!queued){queued=true;requestAnimationFrame(update)}}
 window.addEventListener('scroll',schedule,{passive:true});
-window.addEventListener('resize',()=>{const p=progress;if(!plan.open&&!enquiry.open&&!locationDialog.open){setTrack();jump(p)}if(mode==='3d')modelViewer?.draw()});
+let lastWidth=window.innerWidth;
+window.addEventListener('resize',()=>{const p=targetProgress;if(!plan.open&&!enquiry.open&&!locationDialog.open&&Math.abs(window.innerWidth-lastWidth)>8){lastWidth=window.innerWidth;setTrack();jump(p)}if(mode==='3d')modelViewer?.draw()});
 $('scrub').addEventListener('input',e=>jump(Number(e.target.value)/1000));
 scenes.forEach((d,i)=>{const b=document.createElement('button');b.textContent=d[3];b.onclick=()=>jump(i===0?0:i-.1);$('stops').append(b);stops.push(b)});
 function setSelection(i){selected=(i+3)%3;[tiles,dots,switches,dockCards].forEach(group=>group.forEach((b,j)=>{b.classList.toggle('active',selected===j);b.setAttribute('aria-pressed',String(selected===j))}));}
 function showPlanImage(){++modelTicket;mode='plan';$('lc-render').hidden=false;$('lc-canvas').hidden=true;$('lc-view-tools').hidden=true;$('lc-model').hidden=false;$('lc-static').hidden=false;$('lc-static').classList.add('active');$('lc-static').setAttribute('aria-pressed','true');$('lc-model').classList.remove('active');$('lc-model').setAttribute('aria-pressed','false');$('lc-model').disabled=false;$('lc-model').textContent='Interactive 3D';plan.querySelector('.lc-note').textContent='Furnished concept render · Illustrative area';}
 function fillPlan(){const d=data[selected];$('lc-title').textContent=d.name;$('lc-area').textContent='From '+d.area+' m²';$('lc-desc').textContent=d.desc;$('lc-render').src=d.plan;$('lc-render').dataset.shape=d.key;$('lc-render').alt='Furnished isometric floor plan of '+d.name;showPlanImage();}
-function openPlan(i,from){setSelection(i);returnFocus=from;fillPlan();if(!plan.open)plan.showModal();syncLock();}
+function openPlan(i,from){const origin=from?.querySelector('img')?.getBoundingClientRect();const frozen=progress;targetProgress=frozen;window.scrollTo({top:frozen/3*scrollSpan,behavior:'instant'});if(frameLoop){cancelAnimationFrame(frameLoop);frameLoop=0;}setSelection(i);returnFocus=from;fillPlan();if(!plan.open)plan.showModal();syncLock();if(!reduceMotion){const target=plan.querySelector('.lc-render');requestAnimationFrame(()=>{const end=target.getBoundingClientRect();if(origin&&origin.width&&end.width){const x=origin.left+origin.width/2-end.left-end.width/2,y=origin.top+origin.height/2-end.top-end.height/2,scale=Math.max(.10,Math.min(.6,origin.width/end.width));target.animate([{transform:'translate(-50%,-50%) translate('+x+'px,'+y+'px) scale('+scale+')',opacity:.8},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'});}else{target.animate([{transform:'translate(-50%,-50%) scale(.78)',opacity:0},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],{duration:340,easing:'ease-out'});}});}}
 data.forEach((d,i)=>{
  const b=document.createElement('button');b.className='lc-tile';b.setAttribute('aria-label','View '+d.name+' floor plan');b.innerHTML='<img src="'+d.interior+'" alt=""><span class="lc-tile-copy"><b>'+d.name+'</b><em>From '+d.area+' m²</em><small>View floor plan ↗</small></span><svg class="lc-mini" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 3h56v34H2zM20 3v14h15v20M45 3v14h13M2 23h18v14M20 17v6M35 17h10M45 17v20"/></svg>';b.onclick=()=>openPlan(i,b);$('lc-cards').append(b);tiles.push(b);
  const dot=document.createElement('button');dot.setAttribute('aria-label','Highlight '+d.name);dot.onclick=()=>setSelection(i);$('lc-dots').append(dot);dots.push(dot);
