@@ -1,16 +1,16 @@
 {
   "bedroom": [
-    "brand-bedroom.webp",
-    "station-media/bedroom-detail-preview.avif",
-    "station-media/bedroom-river-preview.avif",
-    "station-media/bedroom-wardrobe-preview.avif"
+    "station-media/bedroom-main.webp",
+    "station-media/bedroom-detail.webp",
+    "station-media/bedroom-river.webp",
+    "station-media/bedroom-wardrobe.webp"
   ],
-  "bedroom_source": "Original full-resolution arrival still plus three distinct ChatGPT-generated concept views, optimized to 800 by 450 pixels.",
+  "bedroom_source": "Four individual ChatGPT-generated concept photographs, full 1672 × 941 source dimensions.",
   "facilities": [
     "station-media/fitness-suite.webp",
     "station-media/spa-pool.webp",
     "station-media/residents-lounge.webp",
     "station-media/landscaped-courtyard.webp"
   ],
-  "facilities_source": "ChatGPT-generated concept photography; compact preview resolution"
+  "facilities_source": "Four individual ChatGPT-generated concept photographs, full 1672 × 941 source dimensions."
 }
