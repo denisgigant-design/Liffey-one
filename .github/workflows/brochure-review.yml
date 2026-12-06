@@ -5,6 +5,8 @@ on:
       - '.github/workflows/brochure-review.yml'
       - 'index.html'
       - 'station-media/facilities-preview.avif'
+      - 'station-media/manifest.json'
+      - 'station-media/bedroom-*-preview.avif'
   workflow_dispatch:
 permissions:
   contents: write
@@ -148,6 +150,11 @@ jobs:
               await page.locator('#stops button').nth(3).click();
               await page.waitForFunction(()=>document.querySelector('#bedroom-panel').classList.contains('current'));
               assert.ok(await page.locator('#room-hotspots .material-tag').count()>0,'Bedroom material highlights');
+              await page.locator('#bedroom-thumbs button').nth(3).click();
+              await page.waitForFunction(()=>[...document.querySelectorAll('#bedroom-reel img.active')].some(im=>im.src.includes('bedroom-wardrobe-preview.avif')&&im.naturalWidth===800),null,{timeout:10000});
+              assert.ok(await page.locator('#room-hotspots .material-tag').filter({hasText:'Ensuite finishes'}).count(),'Ensuite feature label');
+              await page.waitForTimeout(1500);
+              await page.screenshot({path:'qa-screens/'+name+'-ensuite.jpg',type:'jpeg',quality:75});
               await page.close();
             }
             await browser.close();
@@ -166,7 +173,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import os, glob, base64, subprocess
-          for p in glob.glob('qa-screens/*residences.jpg')+glob.glob('qa-screens/*bedroom.jpg')+glob.glob('qa-screens/*tower.jpg')+glob.glob('qa-screens/*terrace.jpg')+glob.glob('qa-screens/*facilities.jpg'):
+          for p in glob.glob('qa-screens/*residences.jpg')+glob.glob('qa-screens/*bedroom.jpg')+glob.glob('qa-screens/*tower.jpg')+glob.glob('qa-screens/*terrace.jpg')+glob.glob('qa-screens/*facilities.jpg')+glob.glob('qa-screens/*ensuite.jpg'):
               out='/tmp/review-'+os.path.basename(p)
               subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',p,'-vf','scale=640:-2','-q:v','5',out],check=True)
               print('QA_IMAGE '+os.path.basename(p)+' '+base64.b64encode(open(out,'rb').read()).decode())
