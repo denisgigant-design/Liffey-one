@@ -164,6 +164,22 @@ jobs:
               console.log(name+' 3D result '+await page.locator('.lc-note').textContent());
               await page.locator('#lc-interior').click();
               assert.equal(await page.locator('.lc-render.photo-view').count(),1);
+              if(name==='mobile'){
+                const fit=await page.evaluate(()=>{const a=[...document.querySelectorAll('#lc-plan .lc-actions button:not([hidden])')];return a.map(b=>{const r=b.getBoundingClientRect();return {x:r.x,right:r.right,width:r.width,scroll:b.scrollWidth,client:b.clientWidth}})});
+                assert.equal(fit.length,4);for(const b of fit){assert.ok(b.x>=0&&b.right<=width,'Photo buttons remain inside mobile viewport');assert.ok(b.scroll<=b.client+2,'Photo button label does not overflow')}
+                await page.screenshot({path:'qa-screens/'+name+'-photo-controls.jpg',type:'jpeg',quality:90});
+              }
+              for(const [i,key] of ['one-bedroom','two-bedroom','penthouse'].entries()){
+                await page.locator('#lc-switch button').nth(i).click();
+                await page.locator('#lc-static').click();
+                await page.locator('#lc-model').click();
+                await page.waitForFunction(k=>document.querySelector('.lc-render.rotating')&&document.querySelector('#lc-canvas').dataset.referenceLayout===k,key,{timeout:25000});
+                assert.ok(Number(await page.locator('#lc-canvas').getAttribute('data-mesh-count'))>50,'Detailed reconstructed model');
+                await page.waitForTimeout(300);
+                await page.screenshot({path:'qa-screens/'+name+'-model-'+key+'.jpg',type:'jpeg',quality:90});
+                console.log(name+' PASS model '+key+' '+await page.locator('#lc-canvas').getAttribute('data-mesh-count')+' mesh batches');
+                await page.locator('#lc-static').click();
+              }
               await page.locator('#lc-close').click();
               await page.waitForFunction(()=>!document.getElementById('lc-plan').open);
               assert.equal(await page.locator('#residences-panel.current').count(),1);
@@ -196,7 +212,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import os, glob, base64, subprocess
-          for p in glob.glob('qa-screens/*residences.jpg')+glob.glob('qa-screens/*bedroom.jpg')+glob.glob('qa-screens/*tower.jpg')+glob.glob('qa-screens/*terrace.jpg')+glob.glob('qa-screens/*facilities.jpg')+glob.glob('qa-screens/*ensuite.jpg')+glob.glob('qa-screens/*drag-3d.jpg')+glob.glob('qa-screens/*one-bedroom.jpg'):
+          for p in glob.glob('qa-screens/*residences.jpg')+glob.glob('qa-screens/*bedroom.jpg')+glob.glob('qa-screens/*tower.jpg')+glob.glob('qa-screens/*terrace.jpg')+glob.glob('qa-screens/*facilities.jpg')+glob.glob('qa-screens/*ensuite.jpg')+glob.glob('qa-screens/*drag-3d.jpg')+glob.glob('qa-screens/*one-bedroom.jpg')+glob.glob('qa-screens/*photo-controls.jpg')+glob.glob('qa-screens/*model-*.jpg'):
               out='/tmp/review-'+os.path.basename(p)
               subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',p,'-vf','scale=640:-2','-q:v','5',out],check=True)
               print('QA_IMAGE '+os.path.basename(p)+' '+base64.b64encode(open(out,'rb').read()).decode())
