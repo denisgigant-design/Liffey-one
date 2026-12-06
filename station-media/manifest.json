@@ -1,8 +1,9 @@
 {
   "bedroom": [
-    "station-media/bedroom-1.webp",
-    "station-media/bedroom-2.webp",
-    "station-media/bedroom-3.webp",
-    "station-media/bedroom-4.webp"
-  ]
+    "brand-bedroom.webp",
+    "station-media/bedroom-bed-detail.webp",
+    "station-media/bedroom-river-view.webp",
+    "station-media/bedroom-wardrobe-detail.webp"
+  ],
+  "bedroom_source": "Interim gallery: approved final still with three detail crops"
 }
