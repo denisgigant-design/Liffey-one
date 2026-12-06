@@ -4,6 +4,7 @@ on:
     paths:
       - '.github/workflows/brochure-review.yml'
       - 'index.html'
+      - 'station-media/facilities-preview.avif'
   workflow_dispatch:
 permissions:
   contents: write
@@ -37,6 +38,26 @@ jobs:
               data['bedroom_source']='Interim gallery: approved final still with three detail crops'
           manifest.write_text(json.dumps(data,indent=2)+'\n')
           print('Bedroom gallery:',data.get('bedroom'))
+          PY
+      - name: Prepare generated facilities photos
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+          root=pathlib.Path('station-media')
+          source=root/'facilities-preview.avif'
+          names=['fitness-suite','spa-pool','residents-lounge','landscaped-courtyard']
+          if source.exists():
+              paths=[]
+              for i,name in enumerate(names):
+                  dest=root/(name+'.webp')
+                  if not dest.exists():
+                      subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(source),'-vf',f'crop=256:144:{i%2*256}:{i//2*144}','-frames:v','1','-c:v','libwebp','-quality','94',str(dest)],check=True)
+                  paths.append(str(dest))
+              manifest=root/'manifest.json'
+              data=json.loads(manifest.read_text()) if manifest.exists() else {}
+              data.setdefault('facilities',paths)
+              data.setdefault('facilities_source','ChatGPT-generated concept photography; compact preview resolution')
+              manifest.write_text(json.dumps(data,indent=2)+'\n')
           PY
       - name: Save reusable gallery assets
         run: |
@@ -123,6 +144,7 @@ jobs:
               assert.equal(await page.locator('#residences-panel.current').count(),1);
               console.log(name+' PASS: stations, three cards, four bedroom stills, carousel, interior/floor plan and return');
               assert.equal(await page.locator('#facility-grid .amenity-card').count(),4,'Four amenities');
+              await page.waitForFunction(()=>document.querySelectorAll('#facility-grid .amenity-card.has-photo').length===4,null,{timeout:10000});
               await page.locator('#stops button').nth(3).click();
               await page.waitForFunction(()=>document.querySelector('#bedroom-panel').classList.contains('current'));
               assert.ok(await page.locator('#room-hotspots .material-tag').count()>0,'Bedroom material highlights');
