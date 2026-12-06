@@ -5,5 +5,12 @@
     "station-media/bedroom-river-view.webp",
     "station-media/bedroom-wardrobe-detail.webp"
   ],
-  "bedroom_source": "Interim gallery: approved final still with three detail crops"
+  "bedroom_source": "Interim gallery: approved final still with three detail crops",
+  "facilities": [
+    "station-media/fitness-suite.webp",
+    "station-media/spa-pool.webp",
+    "station-media/residents-lounge.webp",
+    "station-media/landscaped-courtyard.webp"
+  ],
+  "facilities_source": "ChatGPT-generated concept photography; compact preview resolution"
 }
