@@ -1,0 +1,606 @@
+{
+  "fictional": true,
+  "floor_count": 30,
+  "units": [
+    {
+      "id": "01A",
+      "floor": 1,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 435000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F01_A__"
+    },
+    {
+      "id": "01B",
+      "floor": 1,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 645000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F01_B__"
+    },
+    {
+      "id": "02A",
+      "floor": 2,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 438500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F02_A__"
+    },
+    {
+      "id": "02B",
+      "floor": 2,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 648500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F02_B__"
+    },
+    {
+      "id": "03A",
+      "floor": 3,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 442000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F03_A__"
+    },
+    {
+      "id": "03B",
+      "floor": 3,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 652000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F03_B__"
+    },
+    {
+      "id": "04A",
+      "floor": 4,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 445500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F04_A__"
+    },
+    {
+      "id": "04B",
+      "floor": 4,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 655500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F04_B__"
+    },
+    {
+      "id": "05A",
+      "floor": 5,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 449000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F05_A__"
+    },
+    {
+      "id": "05B",
+      "floor": 5,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 659000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F05_B__"
+    },
+    {
+      "id": "06A",
+      "floor": 6,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 452500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F06_A__"
+    },
+    {
+      "id": "06B",
+      "floor": 6,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 662500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F06_B__"
+    },
+    {
+      "id": "07A",
+      "floor": 7,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 456000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F07_A__"
+    },
+    {
+      "id": "07B",
+      "floor": 7,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 666000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F07_B__"
+    },
+    {
+      "id": "08A",
+      "floor": 8,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 459500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F08_A__"
+    },
+    {
+      "id": "08B",
+      "floor": 8,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 669500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F08_B__"
+    },
+    {
+      "id": "09A",
+      "floor": 9,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 463000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F09_A__"
+    },
+    {
+      "id": "09B",
+      "floor": 9,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 673000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F09_B__"
+    },
+    {
+      "id": "10A",
+      "floor": 10,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 466500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F10_A__"
+    },
+    {
+      "id": "10B",
+      "floor": 10,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 676500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F10_B__"
+    },
+    {
+      "id": "11A",
+      "floor": 11,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 470000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F11_A__"
+    },
+    {
+      "id": "11B",
+      "floor": 11,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 680000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F11_B__"
+    },
+    {
+      "id": "12A",
+      "floor": 12,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 473500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F12_A__"
+    },
+    {
+      "id": "12B",
+      "floor": 12,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 683500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F12_B__"
+    },
+    {
+      "id": "13A",
+      "floor": 13,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 477000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F13_A__"
+    },
+    {
+      "id": "13B",
+      "floor": 13,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 687000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F13_B__"
+    },
+    {
+      "id": "14A",
+      "floor": 14,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 480500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F14_A__"
+    },
+    {
+      "id": "14B",
+      "floor": 14,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 690500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F14_B__"
+    },
+    {
+      "id": "15A",
+      "floor": 15,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 484000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F15_A__"
+    },
+    {
+      "id": "15B",
+      "floor": 15,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 694000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F15_B__"
+    },
+    {
+      "id": "16A",
+      "floor": 16,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 487500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F16_A__"
+    },
+    {
+      "id": "16B",
+      "floor": 16,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 697500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F16_B__"
+    },
+    {
+      "id": "17A",
+      "floor": 17,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 491000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F17_A__"
+    },
+    {
+      "id": "17B",
+      "floor": 17,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 701000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F17_B__"
+    },
+    {
+      "id": "18A",
+      "floor": 18,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 494500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F18_A__"
+    },
+    {
+      "id": "18B",
+      "floor": 18,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 704500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F18_B__"
+    },
+    {
+      "id": "19A",
+      "floor": 19,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 498000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F19_A__"
+    },
+    {
+      "id": "19B",
+      "floor": 19,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 708000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F19_B__"
+    },
+    {
+      "id": "20A",
+      "floor": 20,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 501500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F20_A__"
+    },
+    {
+      "id": "20B",
+      "floor": 20,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 711500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F20_B__"
+    },
+    {
+      "id": "21A",
+      "floor": 21,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 505000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F21_A__"
+    },
+    {
+      "id": "21B",
+      "floor": 21,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 715000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F21_B__"
+    },
+    {
+      "id": "22A",
+      "floor": 22,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 508500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F22_A__"
+    },
+    {
+      "id": "22B",
+      "floor": 22,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 718500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F22_B__"
+    },
+    {
+      "id": "23A",
+      "floor": 23,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 512000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F23_A__"
+    },
+    {
+      "id": "23B",
+      "floor": 23,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 722000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F23_B__"
+    },
+    {
+      "id": "24A",
+      "floor": 24,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 515500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F24_A__"
+    },
+    {
+      "id": "24B",
+      "floor": 24,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 725500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F24_B__"
+    },
+    {
+      "id": "25A",
+      "floor": 25,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 519000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F25_A__"
+    },
+    {
+      "id": "25B",
+      "floor": 25,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 729000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F25_B__"
+    },
+    {
+      "id": "26A",
+      "floor": 26,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 522500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F26_A__"
+    },
+    {
+      "id": "26B",
+      "floor": 26,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 732500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F26_B__"
+    },
+    {
+      "id": "27A",
+      "floor": 27,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 526000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F27_A__"
+    },
+    {
+      "id": "27B",
+      "floor": 27,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 736000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F27_B__"
+    },
+    {
+      "id": "28A",
+      "floor": 28,
+      "wing": "A",
+      "type": "One-bedroom",
+      "area_m2": 64,
+      "price_eur": 529500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F28_A__"
+    },
+    {
+      "id": "28B",
+      "floor": 28,
+      "wing": "B",
+      "type": "Two-bedroom",
+      "area_m2": 92,
+      "price_eur": 739500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F28_B__"
+    },
+    {
+      "id": "29A",
+      "floor": 29,
+      "wing": "A",
+      "type": "Penthouse",
+      "area_m2": 155,
+      "price_eur": 1348000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F29_A__"
+    },
+    {
+      "id": "29B",
+      "floor": 29,
+      "wing": "B",
+      "type": "Penthouse",
+      "area_m2": 155,
+      "price_eur": 1348000,
+      "availability": "Illustrative",
+      "mesh_prefix": "F29_B__"
+    },
+    {
+      "id": "30A",
+      "floor": 30,
+      "wing": "A",
+      "type": "Penthouse",
+      "area_m2": 155,
+      "price_eur": 1351500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F30_A__"
+    },
+    {
+      "id": "30B",
+      "floor": 30,
+      "wing": "B",
+      "type": "Penthouse",
+      "area_m2": 155,
+      "price_eur": 1351500,
+      "availability": "Illustrative",
+      "mesh_prefix": "F30_B__"
+    }
+  ]
+}

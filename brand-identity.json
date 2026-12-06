@@ -1,0 +1,15 @@
+{
+  "brand": "LIFFEY ONE",
+  "tagline": "Life above the ordinary.",
+  "colors": {
+    "midnight": "#151B20",
+    "champagne": "#BCA17C",
+    "limestone": "#F2EEE6",
+    "smoked_oak": "#78614E"
+  },
+  "type": {
+    "headline": "Georgia (fallback; editorial serif)",
+    "interface": "Arial (fallback; sans-serif)"
+  },
+  "project": "Fictional architectural development concept"
+}
