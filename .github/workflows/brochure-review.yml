@@ -4,6 +4,12 @@ on:
     paths:
       - '.github/workflows/brochure-review.yml'
       - 'index.html'
+      - 'story.html'
+      - 'fitness.html'
+      - 'spa.html'
+      - 'lounge.html'
+      - 'courtyard.html'
+      - 'editorial-pages.css'
       - 'station-media/facilities-preview.avif'
       - 'station-media/manifest.json'
       - 'station-media/bedroom-*.webp'
@@ -194,6 +200,29 @@ jobs:
               assert.ok(await page.locator('#room-hotspots .material-tag').filter({hasText:'Ensuite finishes'}).count(),'Ensuite feature label');
               await page.waitForTimeout(1500);
               await page.screenshot({path:'qa-screens/'+name+'-ensuite.jpg',type:'jpeg',quality:75});
+              await page.locator('#tour-continue').click();
+              await page.waitForFunction(()=>document.documentElement.classList.contains('past-tour'),null,{timeout:12000});
+              await page.waitForTimeout(1000);
+              assert.ok(await page.locator('#editorial').isVisible(),'Editorial after cinematic tour');
+              await page.screenshot({path:'qa-screens/'+name+'-story.jpg',type:'jpeg',quality:85});
+              await page.locator('#editorial .ed-bridge').scrollIntoViewIfNeeded();
+              await page.waitForTimeout(600);
+              await page.screenshot({path:'qa-screens/'+name+'-banner.jpg',type:'jpeg',quality:85});
+              await page.locator('#facilities-detail').scrollIntoViewIfNeeded();
+              await page.waitForTimeout(800);
+              assert.equal(await page.locator('#editorial .ed-amenity').count(),4,'Four deep facility links');
+              await page.screenshot({path:'qa-screens/'+name+'-amenities.jpg',type:'jpeg',quality:85});
+              await page.locator('#editorial-restart').click();
+              await page.waitForFunction(()=>!document.documentElement.classList.contains('past-tour')&&document.querySelector('#tower-panel.current'),null,{timeout:12000});
+              for(const slug of ['story','fitness','spa','lounge','courtyard']){
+                const response=await page.goto('http://127.0.0.1:8765/'+slug+'.html',{waitUntil:'domcontentloaded'});
+                assert.equal(response.status(),200);
+                assert.ok(await page.locator('h1').isVisible());
+                await page.waitForFunction(()=>document.querySelector('.hero>img').naturalWidth>0);
+                assert.ok(await page.locator('.section').count()>=2);
+                if(slug==='fitness'){await page.waitForTimeout(400);await page.screenshot({path:'qa-screens/'+name+'-fitness-page.jpg',type:'jpeg',quality:85});}
+              }
+              console.log(name+' PASS native scroll handover, return to tour and five editorial pages');
               await page.close();
             }
             await browser.close();
@@ -212,7 +241,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import os, glob, base64, subprocess
-          for p in glob.glob('qa-screens/*residences.jpg')+glob.glob('qa-screens/*bedroom.jpg')+glob.glob('qa-screens/*tower.jpg')+glob.glob('qa-screens/*terrace.jpg')+glob.glob('qa-screens/*facilities.jpg')+glob.glob('qa-screens/*ensuite.jpg')+glob.glob('qa-screens/*drag-3d.jpg')+glob.glob('qa-screens/*one-bedroom.jpg')+glob.glob('qa-screens/*photo-controls.jpg')+glob.glob('qa-screens/*model-*.jpg'):
+          for p in glob.glob('qa-screens/*residences.jpg')+glob.glob('qa-screens/*bedroom.jpg')+glob.glob('qa-screens/*tower.jpg')+glob.glob('qa-screens/*terrace.jpg')+glob.glob('qa-screens/*facilities.jpg')+glob.glob('qa-screens/*ensuite.jpg')+glob.glob('qa-screens/*drag-3d.jpg')+glob.glob('qa-screens/*one-bedroom.jpg')+glob.glob('qa-screens/*photo-controls.jpg')+glob.glob('qa-screens/*model-*.jpg')+glob.glob('qa-screens/*story.jpg')+glob.glob('qa-screens/*banner.jpg')+glob.glob('qa-screens/*amenities.jpg')+glob.glob('qa-screens/*fitness-page.jpg'):
               out='/tmp/review-'+os.path.basename(p)
               subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',p,'-vf','scale=640:-2','-q:v','5',out],check=True)
               print('QA_IMAGE '+os.path.basename(p)+' '+base64.b64encode(open(out,'rb').read()).decode())
