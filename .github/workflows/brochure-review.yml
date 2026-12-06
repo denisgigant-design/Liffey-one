@@ -1,0 +1,121 @@
+name: Brochure media and visual checks
+on:
+  push:
+    paths:
+      - '.github/workflows/brochure-review.yml'
+      - 'index.html'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: liffey-brochure-review
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract four full-resolution bedroom stills
+        run: |
+          mkdir -p station-media
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
+          python3 - <<'PY'
+          import json, subprocess, pathlib
+          root=pathlib.Path('station-media')
+          file='video-03.mp4'
+          duration=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',file],text=True).strip())
+          paths=[]
+          for i,fraction in enumerate((.99,.89,.77,.65),1):
+              dest=root/f'bedroom-{i}.webp'
+              if not dest.exists():
+                  subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-ss',str(max(0,duration*fraction-.04)),'-i',file,'-frames:v','1','-c:v','libwebp','-quality','88',str(dest)],check=True)
+              paths.append(str(dest))
+          manifest=root/'manifest.json'
+          data=json.loads(manifest.read_text()) if manifest.exists() else {}
+          data.setdefault('bedroom',paths)
+          manifest.write_text(json.dumps(data,indent=2)+'\n')
+          print('Bedroom stills:',paths)
+          PY
+      - name: Save reusable gallery assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add station-media
+          if ! git diff --cached --quiet; then
+            git commit -m "Add four bedroom stills from supplied footage"
+            git pull --rebase
+            git push
+          fi
+      - name: Install browser test tools
+        run: |
+          mkdir -p /tmp/liffey-review
+          npm install --prefix /tmp/liffey-review playwright
+          if ! command -v google-chrome >/dev/null; then /tmp/liffey-review/node_modules/.bin/playwright install --with-deps chromium; fi
+      - name: Test desktop and mobile stations
+        env:
+          NODE_PATH: /tmp/liffey-review/node_modules
+        run: |
+          python3 -m http.server 8765 >/tmp/liffey-http.log 2>&1 &
+          cat > /tmp/liffey-review/test.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const fs=require('fs');
+          const assert=require('assert');
+          (async()=>{
+            const chrome='/usr/bin/google-chrome';
+            const browser=await chromium.launch({headless:true,...(fs.existsSync(chrome)?{executablePath:chrome}:{}),args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader']});
+            const errors=[];
+            fs.mkdirSync('qa-screens',{recursive:true});
+            for(const [name,width,height] of [['desktop',1440,900],['mobile',393,852]]){
+              const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:name==='mobile',hasTouch:name==='mobile'});
+              page.on('pageerror',e=>errors.push(name+': '+e.message));
+              await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+              await page.waitForFunction(()=>document.querySelector('#tower-panel')?.classList.contains('current'));
+              const panels=['tower','terrace','residences','bedroom'];
+              for(let i=0;i<4;i++){
+                await page.locator('#stops button').nth(i).click();
+                await page.waitForFunction(p=>document.querySelector('#'+p+'-panel')?.classList.contains('current'),panels[i],{timeout:10000});
+                await page.waitForTimeout(950);
+                await page.screenshot({path:'qa-screens/'+name+'-'+panels[i]+'.jpg',type:'jpeg',quality:75});
+              }
+              assert.equal(await page.locator('#bedroom-thumbs button').count(),4,'Four bedroom thumbnails');
+              await page.locator('#stops button').nth(2).click();
+              await page.waitForFunction(()=>document.querySelector('#residences-panel')?.classList.contains('current'));
+              assert.equal(await page.locator('#dock-grid .dock-card').count(),3,'Three residence photos');
+              await page.locator('#collection-next').click();
+              assert.equal(await page.locator('#dock-grid .dock-card.active').count(),1);
+              await page.locator('#dock-grid .dock-card.active').click();
+              await page.waitForFunction(()=>document.getElementById('lc-plan').open);
+              assert.equal(await page.locator('.lc-render.photo-view').count(),1);
+              await page.locator('#lc-static').click();
+              assert.equal(await page.locator('#lc-render').getAttribute('data-shape'),'penthouse');
+              await page.waitForTimeout(350);
+              await page.screenshot({path:'qa-screens/'+name+'-floorplan.jpg',type:'jpeg',quality:75});
+              await page.locator('#lc-interior').click();
+              assert.equal(await page.locator('.lc-render.photo-view').count(),1);
+              await page.locator('#lc-close').click();
+              await page.waitForFunction(()=>!document.getElementById('lc-plan').open);
+              assert.equal(await page.locator('#residences-panel.current').count(),1);
+              console.log(name+' PASS: stations, three cards, four bedroom stills, carousel, interior/floor plan and return');
+              await page.close();
+            }
+            await browser.close();
+            if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node /tmp/liffey-review/test.cjs
+      - name: Upload visual review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: liffey-desktop-mobile-review
+          path: qa-screens/
+      - name: Print compact review thumbnails
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import os, glob, base64, subprocess
+          for p in glob.glob('qa-screens/*residences.jpg')+glob.glob('qa-screens/*bedroom.jpg'):
+              out='/tmp/review-'+os.path.basename(p)
+              subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',p,'-vf','scale=640:-2','-q:v','5',out],check=True)
+              print('QA_IMAGE '+os.path.basename(p)+' '+base64.b64encode(open(out,'rb').read()).decode())
+          PY
