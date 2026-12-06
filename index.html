@@ -604,6 +604,32 @@ html.overlay-open #room-hotspots{opacity:0;visibility:hidden}
  #material-caption{top:42%;font-size:10px;padding:6px;max-width:24vw}
 }
 @media(prefers-reduced-motion:reduce){.plan-plinth,.plan-object,#room-hotspots{transition:none!important}}
+
+/* Prevent intrinsic image dimensions from overflowing the platform presentation. */
+.plan-object{position:relative;display:block;flex:0 0 auto;height:clamp(90px,18vh,180px);width:100%;min-height:0;min-width:0}
+.plan-object img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:auto;height:auto;max-width:100%;max-height:100%}
+.plan-plinth{padding-bottom:18px;height:clamp(155px,26vh,265px);justify-content:flex-end}
+.plan-plinth strong,.plan-plinth small{position:relative;z-index:1;flex-shrink:0}
+.plan-plinth:before{left:0;right:0;height:72%;transform:rotateX(22deg) skewX(-4deg);border-color:#e8c48c9f}
+.plan-plinth.active:before{box-shadow:inset 0 -3px 22px #f4cb854d,0 3px 20px #f4bd6f80,0 14px 27px -6px #ecb36959}
+.plan-plinth.active .plan-object{transform:translateY(-3px) scale(1.035)}
+#plan-grid{position:relative}
+@media(min-width:1001px) and (min-height:601px){
+ #station-stage:has(#residences-panel.current){height:clamp(225px,39vh,400px)}
+ .plan-plinth{height:clamp(155px,26vh,265px)}
+ .plan-object{height:clamp(100px,18vh,190px)}
+}
+@media(max-width:680px) and (orientation:portrait){
+ .plan-plinth{height:clamp(100px,15vh,138px);padding-bottom:10px}
+ .plan-object{height:clamp(58px,9.8vh,82px)}
+ .plan-plinth:before{transform:rotateX(10deg);height:73%}
+ #bedroom-panel{align-content:start;top:0;bottom:auto}
+ #bedroom-panel .station-tag{margin-top:4px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .plan-plinth{height:clamp(70px,24vh,110px);padding-bottom:6px}
+ .plan-object{height:clamp(43px,15vh,75px)}
+}
 </style></head><body>
 <div id="track" aria-hidden="true"></div>
 <main id="tour" aria-label="Scroll-controlled residence tour">
@@ -848,13 +874,13 @@ function showroomView(which){$('residences-panel').dataset.view=which;['plans','
 $('mode-plans').onclick=()=>showroomView('plan');$('mode-photos').onclick=()=>showroomView('photo');$('plan-prev').onclick=()=>setSelection(selected-1);$('plan-next').onclick=()=>setSelection(selected+1);setSelection(selected);
 const materialSets={
  terrace:[['Bronze glazing',34,35,'Slim dark metal frames and full-height glazing.',false],['Private terrace',74,63,'A curved balcony with a glass balustrade.',true]],
- living:[['Sculptural lighting',54,23,'Warm pendant lighting creates a soft glow over the living area.',true],['Soft upholstery',80,57,'Textured neutral fabrics and a considered seating arrangement.',true],['Natural stone',56,68,'A stone-inspired coffee table and warm surface finishes.',false]],
- bedroom:[['Upholstered headboard',25,52,'Layered fabric textures and a soft, warm headboard.',false],['Bronze lighting',13,39,'Warm bedside illumination and a brushed-metal finish.',false],['Full-height glazing',73,32,'Floor-to-ceiling windows frame the riverfront.',true]],
+ living:[['Sculptural lighting',57,23,'Warm pendant lighting creates a soft glow over the living area.',true],['Bespoke joinery',79,36,'Timber-toned cabinetry and a warm, integrated lighting scheme.',true]],
+ bedroom:[['Upholstered headboard',25,52,'Layered fabric textures and a soft, warm headboard.',false],['Bronze lighting',8,52,'Warm bedside illumination and a brushed-metal finish.',false],['Full-height glazing',73,32,'Floor-to-ceiling windows frame the riverfront.',true]],
  beddetail:[['Textured upholstery',30,37,'Close-up of the fabric headboard and soft cushions.',false],['Warm bedside light',18,65,'Bronze-toned lighting and a warm material palette.',false]],
  bedriver:[['Riverfront glazing',67,31,'Panoramic glazing frames the changing city light.',true],['Soft seating',33,62,'A tactile reading chair with a warm neutral finish.',false]],
  wardrobe:[['Bespoke joinery',52,36,'Timber-toned storage with integrated lighting.',false],['Ensuite finishes',82,43,'Stone-inspired wall finishes and warm indirect lighting.',true]]
 };
-function renderHotspots(i){const host=$('room-hotspots');host.replaceChildren();let items=i===1?materialSets.terrace:i===2?materialSets.living:i===3?materialSets.bedroom:[];if(i===3){const src=bedroom.photos[bedIndex]||'';if(/wardrobe/.test(src))items=materialSets.wardrobe;else if(/river/.test(src))items=materialSets.bedriver;else if(/detail/.test(src))items=materialSets.beddetail;}
+function renderHotspots(i){const host=$('room-hotspots');host.replaceChildren();let items=i===1?materialSets.terrace:i===2?materialSets.living:i===3?materialSets.bedroom:[];if(i===3){const src=bedroom.photos[bedIndex]||'';if(/wardrobe-detail/.test(src))items=[materialSets.wardrobe[0]];else if(/wardrobe/.test(src))items=materialSets.wardrobe;else if(/river/.test(src))items=materialSets.bedriver;else if(/detail/.test(src))items=materialSets.beddetail;}
  host.hidden=!items.length;host.classList.toggle('visible',!!items.length);if(!items.length)return;const caption=document.createElement('div');caption.id='material-caption';caption.hidden=true;host.append(caption);items.forEach(([label,x,y,description,flip])=>{const b=document.createElement('button');b.className='material-tag'+(flip?' flip':'');b.style.setProperty('--x',x+'%');b.style.setProperty('--y',y+'%');b.innerHTML='<span class="material-pin"></span><span class="material-line"></span><span class="material-text">'+label+'</span>';b.setAttribute('aria-label',label+': '+description);b.onclick=()=>{const was=b.classList.contains('active');host.querySelectorAll('.material-tag').forEach(t=>t.classList.remove('active'));caption.hidden=was;if(!was){b.classList.add('active');caption.innerHTML='<strong>'+label+'</strong>'+description;if(i===3)stopBedroom()}else if(i===3)startBedroom()};host.append(b)})}
 
 rebuildBedroom();setStation(0);loadStationMedia();
